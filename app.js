@@ -18,7 +18,7 @@ const lessons=[
 ["Moving averages","A moving average smooths recent prices. Price above a rising average can support an uptrend reading. Price crossing an average once is not enough to prove a reversal."],
 ["Position sizing","Decide how much of your portfolio you are willing to expose before choosing shares. This simulator uses a 5% practice position as a conservative learning example, not a universal rule."],
 ["Risk and reward","Before entering, identify what would prove your idea wrong and where you would reconsider. Do not increase a position simply because it is losing."],
-["Diversification","Holding several companies in different sectors can reduce dependence on one business. It cannot prevent losses when the whole market falls."]
+["Diversification","Holding several companies in different sectors can reduce dependence on one business. It cannot prevent losses when the whole market falls."],\n["Plan entries and exits","A practice entry setup is a breakout above a resistance zone followed by price holding above that zone. Look for follow-through instead of buying the first spike. Before entering, define what price action would invalidate your idea. A planned exit follows that condition or reduces exposure when your risk limit is reached. No pattern guarantees a result."]
 ];
 const quests=[
 {id:"inspect",title:"Inspect the market",desc:"Open a company and review its price chart and sector.",done:()=>stats.inspectViewed,reward:"Learn to compare companies"},
