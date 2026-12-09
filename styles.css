@@ -14,3 +14,10 @@
 .trade-review-modal{width:min(760px,100%);max-height:90vh;overflow-y:auto}.feedback-sections{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0}.feedback-section{padding:12px;background:#0d1722;border:1px solid var(--line);border-radius:5px}.feedback-section h3{font-size:11px;margin:0 0 7px;color:#dbe8f5}.feedback-section p{font-size:10px;line-height:1.65;color:#aebdce;margin:0}.feedback-example{border-top:1px solid var(--line);padding-top:14px}.feedback-example canvas{display:block;width:100%;height:175px;margin-top:8px;background:#0b131d;border:1px solid var(--line);border-radius:5px}.feedback-example p{font-size:10px;color:var(--muted);line-height:1.6}.trade-review-modal .daily-stats{grid-template-columns:repeat(3,1fr)}
 #skipDayBtn:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:700px){.topbar{height:auto;min-height:62px;flex-wrap:wrap;padding:8px 0}.top-actions{gap:6px}.sticky-cash{min-width:100px;padding:5px 7px}.sticky-cash strong{font-size:10px}.reset-button{font-size:9px;padding:0 7px}.feedback-sections{grid-template-columns:1fr}.trade-review-modal .daily-stats{grid-template-columns:repeat(2,1fr)}.lesson-controls{align-items:flex-start;flex-direction:column}.lesson-choices{flex-direction:column}.lesson-choice{flex:auto}.range-tabs{flex-wrap:wrap}}
+
+.activity-panel,.profitability-panel{height:300px;min-height:300px;overflow-y:auto}
+.profitability-panel{display:flex;flex-direction:column}
+.profitability-content{flex:1;justify-content:space-between}
+.market-status{font-variant-numeric:tabular-nums}
+.quest-panel-wrap .quest-row{grid-template-columns:34px minmax(0,1fr) auto}
+@media(max-width:700px){.activity-panel,.profitability-panel{height:auto;min-height:220px}.topbar{position:sticky;top:0}}
