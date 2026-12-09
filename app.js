@@ -11,28 +11,49 @@ const seed=[
 {ticker:"LUMA",name:"Luma Media",sector:"Communication",price:64.28,cap:22.7,vol:.022,beta:1.3,trend:.0002,icon:"L",desc:"Produces digital media and streaming services."}
 ];
 const lessons=[
-["Read the trend","Compare a sequence of highs and lows. Higher highs plus higher lows suggest an uptrend. Lower highs plus lower lows suggest a downtrend. A few green candles alone do not confirm a trend."],
-["Support and resistance","Support is a price area where declines have repeatedly slowed. Resistance is an area where rises have repeatedly stalled. Treat them as zones, not exact prices or guaranteed turning points."],
-["Candlesticks","The candle body shows the open-to-close move. The thin wick shows the high and low. A green body means the close was above the open. A red body means the close was below the open."],
-["Breakouts and false breakouts","A breakout happens when price moves beyond a range or resistance area. Stronger volume and follow-through can add evidence. A quick move back inside the range can be a false breakout."],
-["Moving averages","A moving average smooths recent prices. Price above a rising average can support an uptrend reading. Price crossing an average once is not enough to prove a reversal."],
-["Position sizing","Decide how much of your portfolio you are willing to expose before choosing shares. This simulator uses a 5% practice position as a conservative learning example, not a universal rule."],
-["Risk and reward","Before entering, identify what would prove your idea wrong and where you would reconsider. Do not increase a position simply because it is losing."],
-["Diversification","Holding several companies in different sectors can reduce dependence on one business. It cannot prevent losses when the whole market falls."],
-["Plan entries and exits","A practice entry setup is a breakout above a resistance zone followed by price holding above that zone. Look for follow-through instead of buying the first spike. Before entering, define what price action would invalidate your idea. A planned exit follows that condition or reduces exposure when your risk limit is reached. No pattern guarantees a result."]
+{title:"Read the trend",text:"A trend is a sequence, not one candle. An uptrend makes higher swing highs and higher swing lows. A downtrend makes lower swing highs and lower swing lows. Wait for several swings before deciding.",q:"Which sequence best supports an uptrend?",choices:["Higher highs and higher lows","Lower highs and lower lows","One large green candle"],correct:0,why:"Higher highs and higher lows show buyers repeatedly pushing price higher while pullbacks stay above prior lows."},
+{title:"Support and resistance",text:"Support is a price zone where declines have repeatedly slowed. Resistance is a zone where rises have repeatedly stalled. Zones are areas, not exact prices.",q:"Price repeatedly falls to $50 and rebounds. What is $50 acting as?",choices:["Resistance","Support","A moving average"],correct:1,why:"Repeated rebounds around $50 suggest buyers have appeared in that area. Support can still fail later."},
+{title:"Candlestick basics",text:"The candle body shows the open and close. The wick shows the high and low. Green means the close is above the open. Red means the close is below the open.",q:"What does a long upper wick suggest?",choices:["Price reached higher but sellers pushed it back down","Price never moved above the open","Trading volume was definitely high"],correct:0,why:"A long upper wick shows price traded higher but finished well below that high. It can signal rejection near resistance."},
+{title:"Breakouts and false breakouts",text:"A breakout moves beyond a resistance or support zone. A stronger signal may include a close beyond the zone and follow-through. A quick return inside the range can be a false breakout.",q:"What adds evidence to a resistance breakout?",choices:["Price briefly touches resistance","A close above resistance followed by continued strength","A single wick above resistance"],correct:1,why:"A close and follow-through show buyers maintained control beyond the zone. A wick alone may be rejected."},
+{title:"Moving averages",text:"A moving average smooths price over a chosen number of periods. A rising average can help confirm an uptrend. It reacts slowly and should not be used alone.",q:"What is a key limitation of a moving average?",choices:["It predicts the exact next price","It uses past prices and can lag","It only works on red candles"],correct:1,why:"Moving averages summarize past prices. They can confirm a move late and cannot predict the next price."},
+{title:"Position sizing",text:"Choose position size before entering. A smaller position limits how much one company can affect your portfolio. The 5% example is a practice guide, not a universal rule.",q:"Your portfolio is $10,000. What is 5% of it?",choices:["$50","$500","$5,000"],correct:1,why:"5% of $10,000 is $500. Divide that amount by the share price to estimate a share quantity."},
+{title:"Risk and reward",text:"Before entering, decide what price action would prove your idea wrong. Compare the possible loss to a realistic target. A high reward-to-risk estimate does not guarantee a target.",q:"Why define an exit level before buying?",choices:["To remove all risk","To know when the trade idea is no longer valid","To guarantee a profit"],correct:1,why:"A planned exit helps limit emotional decisions. It cannot prevent gaps or guarantee the exact exit price."},
+{title:"Diversification",text:"Holding companies from different sectors reduces reliance on one business or industry. Diversification cannot eliminate market-wide risk.",q:"Which portfolio is more diversified?",choices:["Five technology companies","One company in five different sectors","Five companies dependent on the same commodity"],correct:1,why:"Different sectors can respond differently to economic conditions. Risk is spread across more than one industry."},
+{title:"Plan entries and exits",text:"One possible setup is a breakout above resistance, followed by a pullback that holds above the old zone. Entering on the first spike can expose you to a false breakout.",q:"After a breakout, what is useful confirmation?",choices:["Price retests the zone and holds above it","Price falls back into the old range","You buy because the candle is green"],correct:0,why:"A successful retest suggests former resistance may be acting as support. It is evidence, not a guarantee."}
 ];
 const quests=[
-{id:"inspect",title:"Inspect the market",desc:"Open a company and review its price chart and sector.",done:()=>stats.inspectViewed,reward:"Learn to compare companies"},
-{id:"trend",title:"Identify a trend",desc:"Switch the chart view, then inspect recent highs and lows for a trend.",done:()=>stats.trendViewed,reward:"Trend-reading practice"},
-{id:"buy",title:"Place your first buy",desc:"Buy at least 1 share. Check the order value before confirming.",done:()=>history.some(t=>t.side==="buy"),reward:"First position"},
-{id:"diversify",title:"Explore another sector",desc:"Select a company from a different sector than your first purchase.",done:()=>stats.sectorViewed,reward:"Sector comparison"},
-{id:"size",title:"Keep a position measured",desc:"Make a buy where the new order is no more than 10% of portfolio value.",done:()=>stats.sizedBuy,reward:"Position-sizing practice"},
-{id:"sell",title:"Make a planned exit",desc:"Sell at least 1 share from a position you own.",done:()=>history.some(t=>t.side==="sell"),reward:"Exit decision"},
-{id:"learn",title:"Complete three lessons",desc:"Use Next lesson to study three different chart or risk concepts.",done:()=>lessonVisits.size>=3,reward:"Chart-reading knowledge"},
-{id:"day",title:"Finish a market day",desc:"Let the market reach its close, then review the daily report.",done:()=>day>1,reward:"Daily review"}
+{id:"inspect",title:"Explore the market",desc:"Select a company and inspect its price chart.",done:()=>stats.inspectViewed},
+{id:"interval",title:"Change the chart interval",desc:"Switch from 1 second to a different chart interval.",done:()=>stats.intervalViewed},
+{id:"buy",title:"Place your first buy",desc:"Buy at least one share and review the trade breakdown.",done:()=>history.some(t=>t.side==="buy")},
+{id:"sector",title:"Compare two sectors",desc:"Open a company in a different sector after your first buy.",done:()=>stats.sectorViewed},
+{id:"size",title:"Use measured position sizing",desc:"Place a buy that is no more than 10% of portfolio value.",done:()=>stats.sizedBuy},
+{id:"sell",title:"Complete your first sale",desc:"Sell at least one share from a position.",done:()=>history.some(t=>t.side==="sell")},
+{id:"lessons3",title:"Pass three chart lessons",desc:"Answer three different Chart School questions correctly.",done:()=>lessonVisits.size>=3},
+{id:"day",title:"Complete a trading day",desc:"Reach 4:00 PM or use Skip rest of day.",done:()=>day>1},
+{id:"candles",title:"Read candlesticks",desc:"Switch to candlestick view and inspect candle bodies and wicks.",done:()=>stats.candlesViewed},
+{id:"longer",title:"Zoom out",desc:"Select the 5-minute or daily chart interval.",done:()=>stats.intervalLongViewed},
+{id:"two",title:"Build a two-company portfolio",desc:"Own shares in at least two different companies.",done:()=>Object.keys(holdings).length>=2},
+{id:"momentum",title:"Find positive momentum",desc:"Place a buy when the recent short-term trend is positive.",done:()=>stats.boughtWithUptrend},
+{id:"partial",title:"Take a partial exit",desc:"Sell part of a holding while keeping at least one share.",done:()=>stats.partialSale},
+{id:"support",title:"Learn support and resistance",desc:"Pass the Support and resistance lesson.",done:()=>lessonVisits.has(1)},
+{id:"average",title:"Understand moving averages",desc:"Pass the Moving averages lesson.",done:()=>lessonVisits.has(4)},
+{id:"breakout",title:"Study breakouts",desc:"Pass the Breakouts and false breakouts lesson.",done:()=>lessonVisits.has(3)},
+{id:"lessons6",title:"Pass six Chart School lessons",desc:"Answer six different lesson questions correctly.",done:()=>lessonVisits.size>=6},
+{id:"profit",title:"Record a profitable sale",desc:"Complete a sale above your average purchase cost.",done:()=>stats.profitableSale},
+{id:"trades",title:"Build trading experience",desc:"Complete three or more buy and sell orders.",done:()=>history.length>=3},
+{id:"twoDays",title:"Trade across two sessions",desc:"Advance to Day 2 and continue trading.",done:()=>day>=2}
 ];
-let companies=[],cash=10000,initialCash=10000,holdings={},history=[],day=1,tick=0,marketOpen=true,side="buy",selected="APEX",range=1,chartType="line",lessonIndex=0,lessonVisits=new Set(),stats={inspectViewed:false,trendViewed:false,sectorViewed:false,sizedBuy:false},timer=null,toastTimer=null,dayStartValue=10000,dayStartCash=10000,dayStartHistory=0,firstSector="",lastFeedback="";
-function resetState(){companies=seed.map(c=>({...c,dayStart:c.price,history:[c.price],candles:[],open:c.price}));cash=10000;holdings={};history=[];day=1;tick=0;marketOpen=true;lessonIndex=0;lessonVisits=new Set();stats={inspectViewed:false,trendViewed:false,sectorViewed:false,sizedBuy:false};selected="APEX";side="buy";range=1;chartType="line";dayStartValue=10000;dayStartCash=10000;dayStartHistory=0;firstSector="";$("quantity").value=5;$("dailyModal").classList.add("hidden");renderAll();if(timer)clearInterval(timer);timer=setInterval(marketTick,1500)}
+let companies=[],cash=10000,initialCash=10000,holdings={},history=[],day=1,tick=0,marketOpen=true,side="buy",selected="APEX",interval="1s",chartType="line",lessonIndex=0,lessonVisits=new Set(),lessonAnswers={},stats={},timer=null,toastTimer=null,dayStartValue=10000,dayStartCash=10000,dayStartHistory=0,firstSector="",pausedForFeedback=false;
+const DAY_SECONDS=23400;
+function freshStats(){return {inspectViewed:false,intervalViewed:false,intervalLongViewed:false,sectorViewed:false,sizedBuy:false,candlesViewed:false,boughtWithUptrend:false,partialSale:false,profitableSale:false}}
+function resetState(){companies=seed.map(c=>({...c,dayStart:c.price,history:[c.price],candles:[]}));cash=10000;holdings={};history=[];day=1;tick=0;marketOpen=true;lessonIndex=0;lessonVisits=new Set();lessonAnswers={};stats=freshStats();selected="APEX";side="buy";interval="1s";chartType="line";dayStartValue=10000;dayStartCash=10000;dayStartHistory=0;firstSector="";pausedForFeedback=false;$("quantity").value=5;$("dailyModal").classList.add("hidden");$("tradeFeedbackModal").classList.add("hidden");renderAll();if(timer)clearInterval(timer);timer=setInterval(marketTick,1000)}
+function company(t){return companies.find(c=>c.ticker===t)}
+function holdingValue(t){let h=holdings[t];return h?h.shares*company(t).price:0}
+function portfolio(){return cash+Object.keys(holdings).reduce((s,t)=>s+holdingValue(t),0)}
+function invested(){return Object.keys(holdings).reduce((s,t)=>s+holdingValue(t),0)}
+function totalReturn(){return portfolio()-initialCash}
+function dayMove(c){return(c.price/c.dayStart-1)*100}
+function clockTime(){let total=9*3600+30*60+tick,h=Math.floor(total/3600),m=Math.floor(total%3600/60),s=total%60;return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")}
 function company(t){return companies.find(c=>c.ticker===t)}
 function holdingValue(t){let h=holdings[t];return h?h.shares*company(t).price:0}
 function portfolio(){return cash+Object.keys(holdings).reduce((s,t)=>s+holdingValue(t),0)}
