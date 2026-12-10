@@ -126,3 +126,6 @@
 .lesson-quiz-column .lesson-visual-card p{font-size:10px;line-height:1.55}
 .main-column{gap:20px}
 .learning-row{margin-top:0}
+
+/* Hidden lesson visuals must stay hidden despite their grid layout */
+.learning-row .lesson-visual.hidden{display:none}
