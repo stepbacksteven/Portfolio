@@ -289,14 +289,15 @@ begin
       raise exception 'Not enough virtual cash for this order.';
     end if;
 
-    insert into public.player_holdings (user_id, ticker, shares, average_cost)
+    insert into public.player_holdings as existing_holding
+      (user_id, ticker, shares, average_cost)
     values (current_user_id, p_ticker, p_shares, execution_price)
     on conflict (user_id, ticker) do update
       set average_cost =
-            ((public.player_holdings.shares * public.player_holdings.average_cost)
+            ((existing_holding.shares * existing_holding.average_cost)
              + (excluded.shares * excluded.average_cost))
-            / (public.player_holdings.shares + excluded.shares),
-          shares = public.player_holdings.shares + excluded.shares,
+            / (existing_holding.shares + excluded.shares),
+          shares = existing_holding.shares + excluded.shares,
           updated_at = clock_timestamp();
 
     update public.player_profiles
