@@ -112,8 +112,25 @@ function invested(){return Object.keys(holdings).reduce((s,t)=>s+holdingValue(t)
 function totalReturn(){return portfolio()-initialCash}
 function dayMove(c){return(c.price/c.dayStart-1)*100}
 
-function renderMetrics(){let val=portfolio(),ret=totalReturn(),visibleCompanies=companies.filter(c=>!c.hidden),mv=visibleCompanies.reduce((s,c)=>s+dayMove(c),0)/Math.max(1,visibleCompanies.length);$("portfolioValue").textContent=money(val);$("cashValue").textContent=money(cash);$("stickyCashValue").textContent=money(cash);$("investedValue").textContent=money(invested());$("totalReturn").textContent=(ret>=0?"+":"")+money(ret)+" ("+pct(ret/initialCash*100)+")";$("totalReturn").className=ret>=0?"positive":"negative";$("holdingsCount").textContent=Object.keys(holdings).length+" OPEN POSITIONS";$("positionCount").textContent=Object.keys(holdings).length;$("marketMove").textContent=pct(mv);$("marketMove").className="metric-value "+(mv>=0?"positive":"negative");$("marketClock").textContent="DAY "+String(day).padStart(2,"0")+" · "+(onlineMode?easternClock():clockTime());$("marketState").textContent=marketOpen?"MARKET OPEN":"MARKET CLOSED";$("skipDayBtn").disabled=onlineMode||!marketOpen;$("skipDayBtn").textContent=onlineMode?"Live market":marketOpen?"Skip rest of day":"Market closed"}
-function formatMarketCap(billions){return billions>=1000?"$"+(billions/1000).toFixed(2)+"T":"$"+billions.toFixed(0)+"B"}
+function updateMarketStatusUI(){
+ const status=$("marketStatusBar"),banner=$("marketClosedBanner");
+ if(status)status.classList.toggle("closed",!marketOpen);
+ if(banner){
+  banner.classList.toggle("hidden",marketOpen);
+  banner.setAttribute("aria-hidden",marketOpen?"true":"false");
+ }
+}
+function renderMetrics(){
+ let val=portfolio(),ret=totalReturn(),visibleCompanies=companies.filter(c=>!c.hidden),mv=visibleCompanies.reduce((s,c)=>s+dayMove(c),0)/Math.max(1,visibleCompanies.length);
+ $("portfolioValue").textContent=money(val);$("cashValue").textContent=money(cash);$("stickyCashValue").textContent=money(cash);$("investedValue").textContent=money(invested());
+ $("totalReturn").textContent=(ret>=0?"+":"")+money(ret)+" ("+pct(ret/initialCash*100)+")";$("totalReturn").className=ret>=0?"positive":"negative";
+ $("holdingsCount").textContent=Object.keys(holdings).length+" OPEN POSITIONS";$("positionCount").textContent=Object.keys(holdings).length;
+ $("marketMove").textContent=pct(mv);$("marketMove").className="metric-value "+(mv>=0?"positive":"negative");
+ $("marketClock").textContent="DAY "+String(day).padStart(2,"0")+" · "+(onlineMode?easternClock():clockTime());
+ $("marketState").textContent=marketOpen?"MARKET OPEN":"MARKET CLOSED";
+ $("skipDayBtn").disabled=onlineMode||!marketOpen;$("skipDayBtn").textContent=onlineMode?"Live market":marketOpen?"Skip rest of day":"Market closed";
+ updateMarketStatusUI();
+}function formatMarketCap(billions){return billions>=1000?"$"+(billions/1000).toFixed(2)+"T":"$"+billions.toFixed(0)+"B"}
 function logoUrl(c){return "https://cdn.simpleicons.org/"+c.logoSlug;}
 function logoFallback(c){return "https://www.google.com/s2/favicons?domain="+encodeURIComponent(c.domain)+"&sz=64";}
 function companyLogo(c,className){return '<img class="'+className+'" src="'+logoUrl(c)+'" data-fallback="'+logoFallback(c)+'" alt="'+escapeText(c.name)+' logo" onerror="this.onerror=null;this.src=this.dataset.fallback">';}
