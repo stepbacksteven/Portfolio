@@ -2,6 +2,7 @@
 -- Current applied migrations:
 --   20261210230209_marketsim_shared_backend_v2
 --   20261210230405_fix_market_session_function_variable
+--   20261210230510_serialize_market_engine_and_trade_locks
 --
 -- IMPORTANT:
 -- This file replaces the old anonymous-user prototype instructions.
