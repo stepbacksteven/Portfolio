@@ -275,32 +275,33 @@ async function submitPlayerRegistration(event){
  event.preventDefault();if(!backendClient||!backendUserId)return;
  const username=$("accountUsername").value.trim(),button=$("joinMarketBtn");
  button.disabled=true;$("accountStatus").textContent="Creating your player profile...";
- const {error}=await backendClient.rpc("register_player",{p_username:username});
- if(error){$("accountStatus").textContent=error.message;button.disabled=false;return}
- try{await startSharedSimulation()}
- catch(loadError){$("accountStatus").textContent=loadError.message||"Could not load your player profile.";button.disabled=false}
+ try{
+  const {error}=await backendClient.rpc("register_player",{p_username:username});
+  if(error)throw error;
+  await startSharedSimulation();
+ }catch(error){$("accountStatus").textContent=error.message||"Could not create the player profile.";button.disabled=false}
 }
 async function tradeShared(){
  if(!backendActive||!marketOpen||pausedForFeedback)return;
- const c=company(selected),qty=Math.floor(Number($("quantity").value)||0);
+ const ticker=selected,tradeSide=side,c=company(selected),qty=Math.floor(Number($("quantity").value)||0);
  if(qty<1)return;
  const total=qty*c.price;
- if(side==="buy"&&total>cash){showToast("This order costs "+money(total)+", but you only have "+money(cash)+" available. Reduce the share quantity.");return}
- if(side==="sell"&&qty>(holdings[selected]?.shares||0)){showToast("You own "+(holdings[selected]?.shares||0)+" "+selected+" shares. Reduce the sell quantity.");return}
+ if(tradeSide==="buy"&&total>cash){showToast("This order costs "+money(total)+", but you only have "+money(cash)+" available. Reduce the share quantity.");return}
+ if(tradeSide==="sell"&&qty>(holdings[selected]?.shares||0)){showToast("You own "+(holdings[selected]?.shares||0)+" "+selected+" shares. Reduce the sell quantity.");return}
  const beforeValue=portfolio(),beforeShares=holdings[selected]?.shares||0,averageCostBefore=holdings[selected]?.cost||c.price;
  const recent=c.history.slice(-120),trendStart=recent[Math.max(0,recent.length-31)]||c.price,trend=(c.price/trendStart-1)*100;
  const priorLow=Math.min(...recent),priorHigh=Math.max(...recent),rangePosition=priorHigh===priorLow?0.5:(c.price-priorLow)/(priorHigh-priorLow);
  const exposure=total/Math.max(1,beforeValue)*100,volatility=c.vol;
- const {data:result,error}=await backendClient.rpc("place_market_trade",{p_ticker:selected,p_side:side,p_shares:qty});
+ const {data:result,error}=await backendClient.rpc("place_market_trade",{p_ticker:ticker,p_side:tradeSide,p_shares:qty});
  if(error){showToast(error.message||"Trade failed.");return}
- const executionPrice=Number(result.execution_price),realized=side==="sell"?Number(result.realized_pl):null,costBasis=side==="sell"?averageCostBefore*qty:null;
+ const executionPrice=Number(result.execution_price),realized=tradeSide==="sell"?Number(result.realized_pl):null,costBasis=tradeSide==="sell"?averageCostBefore*qty:null;
  try{
   await refreshSharedPlayer();
-  const {data:stockRow,error:stockError}=await backendClient.from("market_stocks").select("*").eq("ticker",selected).single();
+  const {data:stockRow,error:stockError}=await backendClient.from("market_stocks").select("*").eq("ticker",ticker).single();
   if(stockError)throw stockError;
   applySharedStockRow(stockRow,false);
  }catch(error){showToast("Trade completed. Refreshing your shared account failed: "+error.message)}
- const rec={side,ticker:selected,shares:qty,total:Number(result.total),price:executionPrice,time:clockTime(),dayLabel:"DAY "+day,day:day,absoluteSecond:(day-1)*DAY_SECONDS+tick,realized:realized,costBasis:costBasis,averageCost:averageCostBefore,exposure:exposure,trend:trend,rangePosition:rangePosition,priorLow:priorLow,priorHigh:priorHigh};
+ const rec={side:tradeSide,ticker:ticker,shares:qty,total:Number(result.total),price:executionPrice,time:clockTime(),dayLabel:"DAY "+day,day:day,absoluteSecond:(day-1)*DAY_SECONDS+tick,realized:realized,costBasis:costBasis,averageCost:averageCostBefore,exposure:exposure,trend:trend,rangePosition:rangePosition,priorLow:priorLow,priorHigh:priorHigh};
  history.unshift(rec);renderAll();pausedForFeedback=true;
  showTradeFeedback(rec,{trend:trend,priorLow:priorLow,priorHigh:priorHigh,rangePosition:rangePosition,exposure:exposure,realized:realized,costBasis:costBasis,averageCostBefore:averageCostBefore,beforeShares:beforeShares,volatility:volatility});
  const modalLabel=$("tradeFeedbackModal").querySelector(".modal-top .eyebrow");
