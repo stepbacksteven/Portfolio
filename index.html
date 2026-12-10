@@ -7,7 +7,7 @@
 </head>
 <body>
 <div class="app-shell">
-<header class="topbar"><a class="brand" href="#"><span class="brand-mark">M</span><span>MARKET<span class="brand-muted">SIM</span></span></a><div class="market-status"><span class="live-dot"></span><span id="marketState">MARKET OPEN</span><span class="status-divider"></span><span id="marketClock">DAY 01 · 09:30:00</span></div><div class="top-actions"><div class="sticky-cash"><small>AVAILABLE CASH</small><strong id="stickyCashValue">$10,000.00</strong></div><button class="icon-button" id="helpBtn" title="How to use MarketSim">?</button><button class="reset-button" id="skipDayBtn">Skip rest of day</button></div></header>
+<header class="topbar"><a class="brand" href="#"><span class="brand-mark">M</span><span>MARKET<span class="brand-muted">SIM</span></span></a><div class="market-status"><span class="live-dot"></span><span id="marketState">MARKET OPEN</span><span class="status-divider"></span><span id="marketClock">DAY 01 · 09:30:00</span></div><div class="top-actions"><div class="sticky-cash"><small>AVAILABLE CASH</small><strong id="stickyCashValue">$10,000.00</strong></div><button class="icon-button" id="helpBtn" title="How to use MarketSim">?</button><button class="reset-button" id="skipDayBtn">Skip rest of day</button><div class="account-header hidden" id="accountHeader"><span id="accountHeaderName"></span><button class="reset-button" id="logoutBtn" type="button">Log out</button></div></div></header>
 <main>
 <section class="overview-grid">
 <div class="metric-card"><div class="metric-label">PORTFOLIO VALUE <span class="info-dot" title="Cash plus the current value of all your holdings">i</span></div><div class="metric-value" id="portfolioValue">$10,000.00</div><div class="metric-foot"><span id="totalReturn" class="positive">+$0.00 (0.00%)</span><span class="muted">ALL-TIME RETURN</span></div></div>
@@ -112,12 +112,12 @@
     <h2 id="accountTitle">Create your account</h2>
     <p id="accountDescription">Use a verified email account to save your portfolio and compete on the shared leaderboard.</p>
     <form id="accountForm" class="account-form">
-      <label class="field-label" id="accountEmailLabel" for="accountEmail">EMAIL</label>
-      <input id="accountEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+      <label class="field-label" id="accountUsernameLabel" for="accountUsername">USERNAME</label>
+      <input id="accountUsername" name="username" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" required placeholder="3 to 16 letters, numbers, or underscores">
       <label class="field-label" id="accountPasswordLabel" for="accountPassword">PASSWORD</label>
       <input id="accountPassword" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters">
-      <label class="field-label" for="accountUsername">USERNAME</label>
-      <input id="accountUsername" name="username" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" required placeholder="3 to 16 letters, numbers, or underscores">
+      <label class="field-label" id="accountEmailLabel" for="accountEmail">EMAIL</label>
+      <input id="accountEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
       <button type="submit" class="execute-button" id="joinMarketBtn">Create account</button>
       <button type="button" class="subtle-button" id="signInBtn">Already have an account? Sign in</button>
       <button type="button" class="subtle-button hidden" id="finishProfileBtn">Finish player setup</button>
