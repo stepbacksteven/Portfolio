@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1018"><meta name="description" content="A realistic educational stock market simulator. Practice trading with virtual money.">
-<title>MarketSim | Trading Simulator</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="./styles.css">
+<title>MarketSim | Stock Market Simulator</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="./styles.css">
 </head>
 <body>
 <div class="app-shell">
@@ -31,7 +31,18 @@
     <div class="lesson-study" id="lessonStudy">
       <h2 id="lessonTitle">Understand price charts and timeframes</h2>
       <div id="lessonText"></div>
-      <div class="lesson-visual hidden" id="chartBasicsVisual">
+      
+      
+    </div>
+    <aside class="lesson-quiz-column" id="lessonQuizColumn">
+      <div class="lesson-controls" id="lessonControls">
+        <span id="lessonProgress"></span>
+        <button id="prevLesson">Previous lesson</button>
+      </div>
+      <div class="lesson-practice" id="lessonPractice">
+        <div class="eyebrow" id="lessonPhaseLabel">LESSON QUIZ</div>
+        <h3 id="lessonQuestion">Read the lesson first</h3>
+        <div class="lesson-visual hidden" id="chartBasicsVisual">
         <div class="lesson-visual-card">
           <div class="lesson-visual-label">LINE CHART</div>
           <svg viewBox="0 0 420 150" role="img" aria-label="A line chart with time on the horizontal axis and price on the vertical axis">
@@ -52,7 +63,7 @@
           <p>Candlesticks show the opening, closing, highest, and lowest prices for each interval.</p>
         </div>
       </div>
-      <div class="lesson-visual hidden" id="candleDiagram">
+<div class="lesson-visual hidden" id="candleDiagram">
         <div class="lesson-visual-card candle-anatomy-card">
           <div class="lesson-visual-label">CANDLE ANATOMY</div>
           <svg viewBox="0 0 620 220" role="img" aria-label="Bullish candlestick labeled with high, low, open, close, wick, and body">
@@ -66,16 +77,7 @@
         </div>
         <div class="lesson-visual-note">This example closes above its opening price, so the candle is bullish for that interval. A bearish candle closes below its opening price.</div>
       </div>
-    </div>
-    <aside class="lesson-quiz-column" id="lessonQuizColumn">
-      <div class="lesson-controls" id="lessonControls">
-        <span id="lessonProgress"></span>
-        <button id="prevLesson">Previous lesson</button>
-      </div>
-      <div class="lesson-practice" id="lessonPractice">
-        <div class="eyebrow" id="lessonPhaseLabel">LESSON QUIZ</div>
-        <h3 id="lessonQuestion">Read the lesson first</h3>
-        <div class="pattern-chart-wrap hidden" id="lessonPatternWrap"><canvas id="patternChart" aria-label="Random simulated chart pattern"></canvas></div>
+<div class="pattern-chart-wrap hidden" id="lessonPatternWrap"><canvas id="patternChart" aria-label="Random simulated chart pattern"></canvas></div>
         <div id="lessonChoices" class="lesson-choices"></div>
         <p id="lessonAnswer" class="lesson-answer" aria-live="polite">Read the explanation, then start the lesson quiz.</p>
         <button id="nextLesson" class="lesson-next-button">Start lesson quiz</button>
@@ -89,32 +91,29 @@
 <aside class="side-column">
 <section class="panel trade-panel"><div class="eyebrow">PLACE AN ORDER</div><h2 id="tradeTitle">Trade APEX</h2><div class="trade-toggle"><button class="trade-side active" data-side="buy">Buy</button><button class="trade-side" data-side="sell">Sell</button></div><label class="field-label" for="quantity">SHARES</label><div class="quantity-control"><button id="minusQty" aria-label="Decrease shares">−</button><input id="quantity" type="number" min="1" step="1" value="5"><button id="plusQty" aria-label="Increase shares">+</button></div><div class="quick-quantities"><button data-qty="1">1</button><button data-qty="5">5</button><button data-qty="10">10</button><button data-qty="25">25</button><button data-qty="max">MAX</button></div><div class="order-summary"><div><span>Market price</span><strong id="orderPrice">$142.80</strong></div><div><span>Estimated total</span><strong id="orderTotal">$714.00</strong></div><div><span>Buying power</span><strong id="buyingPower">$10,000.00</strong></div></div><div class="size-guide" id="sizeGuide">5% practice example: calculating suggested share size.</div><button class="execute-button" id="executeTrade">Buy APEX</button><p class="trade-hint">Virtual orders execute at the displayed simulated price. This is a learning simulator, not financial advice.</p></section><section class="panel holdings-panel"><div class="section-heading compact"><div><div class="eyebrow">YOUR INVESTMENTS</div><h2>Holdings</h2></div><span class="count-pill" id="positionCount">0</span></div><div id="holdingsList" class="holdings-list"><div class="empty-state">Your positions will appear here after your first trade.</div></div></section>
 
-<section class="panel leaderboard-panel"><div class="section-heading compact"><div><div class="eyebrow">SIMULATED COMPETITION</div><h2>Portfolio leaderboard</h2></div><span class="muted small">LOCAL PRACTICE</span></div><div id="leaderboardList" class="leaderboard-list"></div><p class="tool-footnote">Fictional portfolios refresh each new run. No accounts or real players are connected.</p></section></aside>
+<section class="panel leaderboard-panel"><div class="section-heading compact"><div><div class="eyebrow">BROWSER LEADERBOARD</div><h2>Portfolio leaderboard</h2></div><span class="muted small">LOCAL PRACTICE</span></div><div id="leaderboardList" class="leaderboard-list"></div><p class="tool-footnote">Saved profiles on this browser only. Prices are not synced between browsers.</p></section></aside>
 </section>
 
 
-<footer><span>MARKETSIM <span class="muted">EDUCATIONAL SIMULATION</span></span><span>All companies, prices, and events are fictional. No real money is involved.</span></footer>
+<footer><span>MARKETSIM <span class="muted">EDUCATIONAL SIMULATION</span></span><span>Company names are real. Prices and trades are simulated. No real money is involved.</span></footer>
 </div>
 <div class="modal-backdrop hidden" id="tradeFeedbackModal"><section class="review-modal trade-review-modal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle"><div class="modal-top"><span class="eyebrow">TRADE REVIEW · MARKET PAUSED</span><span class="review-badge" id="feedbackBadge">BUY REVIEW</span></div><h2 id="feedbackTitle">Your trade breakdown</h2><p class="review-intro" id="feedbackSummary"></p><div class="daily-stats" id="feedbackStats"></div><div class="feedback-sections" id="feedbackSections"></div><div class="feedback-example"><div class="eyebrow">PRICE PATTERN AT YOUR TRADE</div><canvas id="feedbackChart" aria-label="Example chart showing the price pattern around your trade"></canvas><p id="feedbackChartCaption"></p></div><div class="review-footer"><span>The market is paused. Close this review to resume.</span><button id="feedbackCloseBtn">Close review and resume</button></div></section></div>
 <div class="modal-backdrop hidden" id="dailyModal"><section class="review-modal daily-modal" role="dialog" aria-modal="true" aria-labelledby="dailyTitle"><div class="modal-top"><span class="eyebrow">MARKET CLOSED · DAILY SUMMARY</span><span class="review-badge">DAY COMPLETE</span></div><h2 id="dailyTitle">Day 1 market report</h2><p class="review-intro" id="dailyText">Review your daily performance before moving to the next session.</p><div class="daily-stats" id="dailyStats"></div><div class="review-footer"><span>Cash and shares carry over.</span><button id="nextDayBtn">Skip to next day →</button></div></section></div>
-<div class="modal-backdrop hidden" id="helpModal"><section class="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="modal-top"><span class="eyebrow">QUICK GUIDE</span><button class="close-button" id="closeHelp">×</button></div><h2 id="helpTitle">How MarketSim works</h2><p>You start with $10,000 in virtual cash. MarketSim uses fictional companies and simulated prices. Each trading day runs from 9:30:00 AM to 4:00:00 PM. The simulator clock advances one second per real second.</p><div class="help-steps"><div><b>01</b><span><strong>Read the chart</strong>Use line or candlestick view. Look for higher highs, lower lows, support, resistance, and breakouts.</span></div><div><b>02</b><span><strong>Plan your size</strong>Check the 5% practice example and estimated order value before choosing how many shares to buy.</span></div><div><b>03</b><span><strong>Learn from each trade</strong>A trade review pauses local practice until you close it. In shared mode, the global market keeps moving while you read.</span></div><div><b>04</b><span><strong>Finish the day</strong>Local practice closes at 4:00 and lets you advance manually. Shared mode rolls into the next session automatically, even when the site is closed.</span></div></div><p class="help-note">This is an educational simulation. It does not connect to a brokerage or use real market data.</p><button class="execute-button" id="gotIt">Got it</button></section></div>
-<div hidden><span id="tradeCount"></span><div id="tradeHistory"></div><div id="profitabilityContent"></div><span id="journalCount"></span><div id="journalList"></div><div id="riskPanelResult"></div><div id="riskEstimate"></div><input id="riskStop"><textarea id="tradeReason"></textarea></div><div class="modal-backdrop hidden" id="accountModal">
+<div class="modal-backdrop hidden" id="helpModal"><section class="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="modal-top"><span class="eyebrow">QUICK GUIDE</span><button class="close-button" id="closeHelp">×</button></div><h2 id="helpTitle">How MarketSim works</h2><p>You start with $10,000 in virtual cash. MarketSim uses real company names but generates its own simulated prices. Your username, cash, shares, trade history, and lesson progress save in this browser only. Each local trading day runs from 9:30:00 AM to 4:00:00 PM. The simulator clock advances one second per real second. Stock prices restart from new simulated history when you reopen the site.</p><div class="help-steps"><div><b>01</b><span><strong>Read the chart</strong>Use line or candlestick view. Look for higher highs, lower lows, support, resistance, and breakouts.</span></div><div><b>02</b><span><strong>Plan your size</strong>Check the 5% practice example and estimated order value before choosing how many shares to buy.</span></div><div><b>03</b><span><strong>Learn from each trade</strong>A trade review pauses local practice until you close it. In shared mode, the global market keeps moving while you read.</span></div><div><b>04</b><span><strong>Finish the day</strong>Local practice closes at 4:00 and lets you advance manually. Shared mode rolls into the next session automatically, even when the site is closed.</span></div></div><p class="help-note">This is an educational simulation. It does not connect to a brokerage or use live stock prices. The browser leaderboard is not shared with other devices.</p><button class="execute-button" id="gotIt">Got it</button></section></div>
+<div hidden><span id="tradeCount"></span><div id="tradeHistory"></div><div id="profitabilityContent"></div><span id="journalCount"></span><div id="journalList"></div><div id="riskPanelResult"></div><div id="riskEstimate"></div><input id="riskStop"><textarea id="tradeReason"></textarea></div><div class="modal-backdrop" id="accountModal">
   <section class="help-modal account-modal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
-    <div class="eyebrow">MARKETSIM PLAYER PROFILE</div>
-    <h2 id="accountTitle">Join the shared market</h2>
-    <p id="accountDescription">Choose a username for the leaderboard. No email or password is needed.</p>
+    <div class="eyebrow">LOCAL PLAYER PROFILE</div>
+    <h2 id="accountTitle">Choose your username</h2>
+    <p id="accountDescription">Enter a username to start or load your saved player profile.</p>
     <form id="accountForm" class="account-form">
       <label class="field-label" for="accountUsername">USERNAME</label>
       <input id="accountUsername" name="username" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" required placeholder="3 to 16 letters, numbers, or underscores">
-      <button type="submit" class="execute-button" id="joinMarketBtn">Create player profile</button>
+      <button type="submit" class="execute-button" id="joinMarketBtn">Start or continue</button>
     </form>
-    <p id="accountStatus" class="account-status" role="status"></p>
-    <button id="accountLocalBtn" class="subtle-button">Continue in local practice mode</button>
-    <p class="help-note" id="accountPrivacyNote">Username-only accounts are tied to this browser session. Clearing browser data or switching devices removes access to that anonymous account.</p>
+    <p id="accountStatus" class="account-status" role="status">Your cash, shares, trade history, and lessons save in this browser. Stock prices and charts restart when you reopen MarketSim.</p>
+    <p class="help-note">This is a local browser profile, not a protected online account. Anyone using this browser who enters the same username can open that saved profile. Your leaderboard is only visible on this browser.</p>
   </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="./backend-config.js"></script>
 <script src="./app.js"></script>
 </body></html>
