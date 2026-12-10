@@ -340,7 +340,7 @@ function startLocalPlayer(){
  }catch(error){}
  const preferred=(locked||previous).toLowerCase();
  let saved=preferred?localProfiles[preferred]:null;
- if(!saved){
+ if(!saved&&!locked){
   const candidates=Object.entries(localProfiles).filter(([,profile])=>profile&&profile.username);
   candidates.sort((a,b)=>Number(b[1].updatedAt||0)-Number(a[1].updatedAt||0));
   if(candidates.length)saved=candidates[0][1];
