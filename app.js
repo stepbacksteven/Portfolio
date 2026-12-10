@@ -409,5 +409,5 @@ $("prevLesson").onclick=()=>{
  if(lessonIndex>0){lessonIndex--;lessonPhase="study";renderLesson();savePlayerProgress()}
 };
 $("helpBtn").onclick=openHelp;$("closeHelp").onclick=$("gotIt").onclick=()=>$("helpModal").classList.add("hidden");$("skipDayBtn").onclick=closeDay;$("nextDayBtn").onclick=nextDay;$("feedbackCloseBtn").onclick=closeTradeFeedback;$("riskStop").addEventListener("input",updateRisk);$("priceChart").addEventListener("mousemove",e=>{let c=company(selected),rect=$("priceChart").getBoundingClientRect(),bars=buildBars(c),x=e.clientX-rect.left,idx=clamp(Math.round((x-58)/(rect.width-70)*(bars.length-1)),0,bars.length-1);let tip=$("chartTooltip"),bar=bars[idx];tip.style.display="block";tip.style.left=clamp(x+10,0,rect.width-130)+"px";tip.textContent=bar?money(bar.close)+" · "+interval.toUpperCase():""});$("priceChart").addEventListener("mouseleave",()=>$("chartTooltip").style.display="none");window.addEventListener("resize",()=>{renderChart();if(lessonPhase!=="final"&&lessons[lessonIndex]?.kind==="pattern")drawPattern();if(!$("tradeFeedbackModal").classList.contains("hidden")&&history[0])drawFeedbackChart(history[0],{priorLow:history[0].priorLow,priorHigh:history[0].priorHigh})});
-startLocalPlayer();renderTools();
+startLocalPlayer();
 })();
