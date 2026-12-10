@@ -1,33 +1,58 @@
-# MarketSim shared backend setup
+# MarketSim online backend
 
-The current site is a static GitHub Pages app. This database is the server-side part required for shared usernames, persistent cash and holdings, shared prices, and a market that continues while nobody has the page open.
+The live MarketSim site is a static GitHub Pages app connected to Supabase.
 
-## Create the backend
+## Current architecture
 
-1. Create a Supabase project.
-2. In Authentication settings, enable Anonymous Sign-ins. Players will only enter a username in MarketSim. Supabase keeps the anonymous session in that browser.
-3. Open the SQL Editor and run the complete `schema.sql` file in this folder.
-4. Check the Cron page after running the SQL. It should show a job named `marketsim-global-market-tick` running every second. One-second schedules require a compatible Supabase Postgres version (15.1.1.61 or later).
-5. In Project Settings, copy the Project URL and the Publishable key. The publishable key is designed for browser use. Do not copy or share the service-role key.
+- Supabase Auth uses verified email accounts. A username is claimed once in a global registry and cannot be reused, including after account deletion.
+- Player cash, holdings, and trades are stored in Postgres and tied to the authenticated Supabase user ID.
+- All players read the same 15 simulated company prices.
+- Buy and sell orders run through a server-side database function. The server checks the account, available cash or shares, and market session, then commits the portfolio and trade updates atomically.
+- Supabase Cron calls the market engine every second. The engine only changes prices during the regular US exchange session, 9:30 a.m. to 4:00 p.m. America/New_York, with configured holidays and early closes.
+- One combined market snapshot is published through Supabase Realtime every five seconds. The browser also refreshes as a fallback.
+- Learning progress is saved locally in the current browser. Player cash, holdings, trade records, prices, and leaderboard data are server-backed.
 
-## What the schema provides
+## Supabase project
 
-- A unique public username and a starting balance of $10,000 in virtual cash.
-- Persistent player cash, share quantities, and average purchase prices.
-- One shared price for each fictional company.
-- Atomic buy and sell functions. Every trade moves the shared stock price, so all players see the same movement.
-- A public leaderboard limited to the top 100 players.
-- A server-side market function scheduled once per second. It continues to run without an open browser and rolls into the next 6.5-hour simulated session automatically.
-- Realtime publication for stock prices and the shared market clock.
+Project ref: `fjctegpiyojvpcptxnsk`
 
-## Provider terms and project ownership
+The migration `marketsim_shared_backend_v2` and follow-up function fix have already been applied to the connected project. Do not run the old SQL from an earlier version of this file over the live database.
 
-Supabase describes its platform as primarily for business and professional use, rather than personal, family, or household use. Check that the intended project use fits the current terms before creating a project. A parent, guardian, school, or organization should manage any project account and billing where required. Do not share service-role keys or database passwords.
+## Required Auth URL settings
 
-## Important account limitation
+In Supabase Dashboard, open Authentication, then URL Configuration.
 
-With username-only registration, the browser's anonymous session is the identity. It survives refreshes and reopening the same browser while its site data remains intact. Clearing browser data or changing devices loses that anonymous identity. A username alone cannot prove that someone is the original owner, so this setup does not provide account recovery or protection against someone trying to claim a familiar username elsewhere.
+Set Site URL to:
 
-## Final connection step
+`https://stepbacksteven.github.io/Portfolio/`
 
-After the project and SQL setup are complete, provide the Project URL and Publishable key. Those two values are public client configuration. Never provide a service-role key or database password. The website still needs its browser connection code configured and tested against your project before shared mode can be considered active.
+Add this exact Redirect URL:
+
+`https://stepbacksteven.github.io/Portfolio/`
+
+Email sign-up uses email confirmation when the project's email provider requires it. A player confirms the email, returns to MarketSim, and signs in to finish claiming their username.
+
+Keep anonymous sign-ins disabled. MarketSim rejects anonymous accounts for player registration and trading.
+
+## Client configuration
+
+`backend-config.js` contains the Project URL and Publishable Key. The publishable key is intended for browser use. Never put a Secret Key, service-role key, or database password in this file or any other public GitHub file.
+
+## Database objects
+
+- `market_calendar`: exchange holidays and early closes.
+- `market_stocks`: shared simulated stock prices and daily ranges.
+- `market_state`: shared session state and Realtime snapshot.
+- `daily_candles`: completed daily OHLC records.
+- `player_profiles`: cash and globally unique username.
+- `username_registry`: permanent username reservations.
+- `player_holdings`: each player's shares and average cost.
+- `market_trades`: server-recorded trade history.
+
+## Important limitations
+
+A verified email account and a unique username prevent two profiles from sharing the same Auth identity or username. They cannot prove that one human has only one email address. Do not collect government ID or sensitive personal information for this educational simulator.
+
+The stock prices are generated simulation prices, not live exchange quotes. The schedule follows US regular-session hours. The current holiday calendar is seeded through 2028 and must be extended for later years.
+
+Supabase Free projects may pause after extended inactivity. Check the current Supabase plan limits before relying on uninterrupted operation. A paused project cannot run the market engine until it is restored.
