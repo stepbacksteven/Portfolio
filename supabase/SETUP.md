@@ -7,7 +7,7 @@ The current site is a static GitHub Pages app. This database is the server-side 
 1. Create a Supabase project.
 2. In Authentication settings, enable Anonymous Sign-ins. Players will only enter a username in MarketSim. Supabase keeps the anonymous session in that browser.
 3. Open the SQL Editor and run the complete `schema.sql` file in this folder.
-4. Check the Cron page after running the SQL. It should show a job named `marketsim-global-market-tick` running every second.
+4. Check the Cron page after running the SQL. It should show a job named `marketsim-global-market-tick` running every second. One-second schedules require a compatible Supabase Postgres version (15.1.1.61 or later).
 5. In Project Settings, copy the Project URL and the Publishable key. The publishable key is designed for browser use. Do not copy or share the service-role key.
 
 ## What the schema provides
