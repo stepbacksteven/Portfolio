@@ -154,3 +154,20 @@
 .account-header span{font:9px var(--mono);letter-spacing:.5px;color:#a9bdd2;white-space:nowrap}
 .account-header .reset-button{height:31px}
 @media(max-width:850px){.topbar{height:auto;min-height:70px;flex-wrap:wrap;padding:12px 0;gap:10px}.top-actions{flex-wrap:wrap;justify-content:flex-end}.account-header{padding-left:0;border-left:0}}
+
+/* Clear market session state */
+.market-status.closed{color:#ffb0b0}
+.market-status.closed .live-dot{background:var(--red);box-shadow:0 0 12px #f07878aa}
+.market-closed-banner{display:flex;align-items:center;gap:18px;margin:18px 0 2px;padding:18px 20px;background:linear-gradient(110deg,#311d25,#211923);border:1px solid #854751;border-left:5px solid #ef777d;border-radius:9px;box-shadow:0 8px 28px #0003}
+.market-closed-banner.hidden{display:none}
+.market-closed-indicator{display:grid;place-items:center;min-width:72px;height:42px;padding:0 9px;border-radius:6px;background:#71333b;color:#ffe5e5;font:700 10px var(--mono);letter-spacing:1px}
+.market-closed-copy{flex:1;min-width:180px}
+.market-closed-eyebrow{font:10px var(--mono);letter-spacing:1px;color:#f39a9e}
+.market-closed-copy h2{margin:4px 0 4px;font-size:16px;color:#fff}
+.market-closed-copy p{margin:0;color:#d3b9bd;font-size:11px;line-height:1.55}
+.market-hours-card{display:flex;flex-direction:column;gap:5px;min-width:220px;padding:11px 14px;background:#1b1720;border:1px solid #59353e;border-radius:6px}
+.market-hours-card span{font:9px var(--mono);letter-spacing:.8px;color:#c18c92}
+.market-hours-card strong{font:12px var(--mono);color:#ffe1e1}
+.market-hours-card small{font-size:9px;line-height:1.45;color:#ad969a}
+#executeTrade:disabled{cursor:not-allowed;filter:grayscale(.45)}
+@media(max-width:780px){.market-closed-banner{align-items:flex-start;flex-wrap:wrap;gap:12px}.market-closed-indicator{min-width:64px;height:34px}.market-hours-card{width:100%;min-width:0}}
