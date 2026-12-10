@@ -255,7 +255,7 @@ begin
     raise exception 'Sign in before trading.';
   end if;
 
-  if p_side not in ('buy', 'sell') then
+  if p_side is null or p_side not in ('buy', 'sell') then
     raise exception 'Choose buy or sell.';
   end if;
 
@@ -397,6 +397,11 @@ create policy "Players can read their own trades"
 
 grant select on public.market_state, public.market_stocks, public.daily_candles to authenticated;
 grant select on public.player_profiles, public.player_holdings, public.market_trades to authenticated;
+revoke all on function public.advance_market() from public, anon, authenticated;
+revoke all on function public.register_player(text) from public, anon;
+revoke all on function public.get_leaderboard() from public, anon;
+revoke all on function public.place_market_trade(text, text, integer) from public, anon;
+
 grant execute on function public.register_player(text) to authenticated;
 grant execute on function public.get_leaderboard() to authenticated;
 grant execute on function public.place_market_trade(text, text, integer) to authenticated;
