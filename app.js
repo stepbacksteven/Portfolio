@@ -279,7 +279,7 @@ function updateRisk(){let c=company(selected),qty=Math.max(0,Math.floor(Number($
 function renderLeaderboard(){
  const players=onlineMode?leaderboardCache.map(p=>({
   name:p.username,value:Number(p.portfolio_value||10000),
-  mine:Boolean(currentAuthUser&&p.user_id===currentAuthUser.id)
+  mine:Boolean(currentAuthUser&&String(p.username).toLowerCase()===playerUsername.toLowerCase())
  })):Object.values(localProfiles).map(profile=>({
   name:profile.username,value:Number(profile.portfolioValue??10000),
   mine:profile.username.toLowerCase()===playerUsername.toLowerCase()
@@ -303,6 +303,8 @@ function showOnlineAccount(message,title="Create your account"){
  $("accountModal").classList.remove("hidden");
  $("accountEmail").classList.remove("hidden");
  $("accountPassword").classList.remove("hidden");
+ $("accountEmailLabel").classList.remove("hidden");
+ $("accountPasswordLabel").classList.remove("hidden");
  $("finishProfileBtn").classList.add("hidden");
  $("joinMarketBtn").classList.remove("hidden");
  $("signInBtn").classList.remove("hidden");
@@ -314,6 +316,8 @@ function showFinishProfile(user,message){
  $("accountStatus").textContent=message||"Usernames are shared globally. Once claimed, a username cannot be reused.";
  $("accountEmail").classList.add("hidden");
  $("accountPassword").classList.add("hidden");
+ $("accountEmailLabel").classList.add("hidden");
+ $("accountPasswordLabel").classList.add("hidden");
  $("accountUsername").value="";
  $("joinMarketBtn").classList.add("hidden");
  $("signInBtn").classList.add("hidden");
@@ -406,7 +410,7 @@ async function finishOnlineLogin(user,requestedUsername){
  }catch(error){}
  day=Math.max(1,Number(stateResult.data.day_number)||1);
  marketOpen=Boolean(stateResult.data.is_open);
- tick=Math.max(0,Math.min(DAY_SECONDS,Math.floor((Date.now()/1000)-Date.parse(new Date().toLocaleString("en-US",{timeZone:"America/New_York"}))/1000)));
+ tick=0;
  // Use the exchange clock for display. Server state controls whether trading is allowed.
  side="buy";interval="1s";chartType="line";pausedForFeedback=false;
  dayStartValue=portfolio();dayStartCash=cash;dayStartHistory=history.length;
