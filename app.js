@@ -226,6 +226,63 @@ function renderLeaderboard(){
  players.sort((a,b)=>b.value-a.value);
  $("leaderboardList").innerHTML=players.slice(0,100).map((p,i)=>'<div class="leaderboard-row"><span class="leaderboard-rank">#'+(i+1)+'</span><div><div class="leaderboard-name">'+p.name+(p.mine?" (YOU)":"")+'</div><div class="leaderboard-sub">'+money(p.value)+' portfolio value</div></div><span class="leaderboard-return '+(p.value>=10000?"positive":"negative")+'">'+pct((p.value/10000-1)*100)+'</span></div>').join("")||'<div class="empty-state">Your browser leaderboard will show saved players here.</div>';
 }
+function readLocalProfiles(){
+ try{const value=JSON.parse(localStorage.getItem(LOCAL_PROFILES_KEY)||"{}");return value&&typeof value==="object"?value:{}}
+ catch(error){return {}}
+}
+function savePlayerProgress(){
+ if(!playerUsername||!companies.length)return;
+ const key=playerUsername.toLowerCase();
+ localProfiles[key]={
+  username:playerUsername,cash:Number(cash),holdings:JSON.parse(JSON.stringify(holdings)),
+  history:history.slice(0,150),journal:journal.slice(0,150),stats:{...stats},firstSector,
+  lessonIndex,lessonPhase,lessonVisits:[...lessonVisits],lessonAnswers:{...lessonAnswers},
+  lessonQuestions:JSON.parse(JSON.stringify(lessonQuestions)),finalQuiz:JSON.parse(JSON.stringify(finalQuiz)),
+  finalQuizIndex,finalQuizAnswer,finalQuizResults:[...finalQuizResults],finalQuizComplete,
+  selected,portfolioValue:portfolio(),updatedAt:Date.now()
+ };
+ try{localStorage.setItem(LOCAL_PROFILES_KEY,JSON.stringify(localProfiles));localStorage.setItem(LAST_USERNAME_KEY,playerUsername)}
+ catch(error){showToast("Browser storage is unavailable. Your latest progress may not be saved.")}
+}
+function startLocalPlayer(){
+ localProfiles=readLocalProfiles();
+ let previous="";try{previous=localStorage.getItem(LAST_USERNAME_KEY)||""}catch(error){}
+ $("accountTitle").textContent="Choose your username";
+ $("accountDescription").textContent="Enter a username to start or load your saved player profile.";
+ $("accountUsername").value=previous;
+ $("accountStatus").textContent="Your cash, shares, lessons, and browser leaderboard save on this browser. Simulated stock prices restart when you reopen the site.";
+ $("accountForm").classList.remove("hidden");$("accountModal").classList.remove("hidden");
+ $("accountForm").addEventListener("submit",loadLocalPlayer);
+ window.addEventListener("beforeunload",savePlayerProgress);
+}
+function loadLocalPlayer(event){
+ event.preventDefault();
+ const username=$("accountUsername").value.trim(),key=username.toLowerCase();
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(username)){
+  $("accountStatus").textContent="Use 3 to 16 letters, numbers, or underscores.";return;
+ }
+ localProfiles=readLocalProfiles();
+ const saved=localProfiles[key];
+ playerUsername=saved?.username||username;
+ if(saved){
+  cash=Number(saved.cash)||0;holdings=saved.holdings||{};history=saved.history||[];journal=saved.journal||[];
+  stats=saved.stats||freshStats();firstSector=saved.firstSector||"";
+  lessonIndex=Math.min(lessons.length-1,Math.max(0,Number(saved.lessonIndex)||0));
+  lessonPhase=["study","quiz","final"].includes(saved.lessonPhase)?saved.lessonPhase:"study";
+  lessonVisits=new Set(saved.lessonVisits||[]);lessonAnswers=saved.lessonAnswers||{};
+  lessonQuestions=saved.lessonQuestions||{};finalQuiz=saved.finalQuiz||[];
+  finalQuizIndex=Math.min(Math.max(0,Number(saved.finalQuizIndex)||0),Math.max(0,finalQuiz.length-1));
+  finalQuizAnswer=saved.finalQuizAnswer??null;finalQuizResults=saved.finalQuizResults||[];
+  finalQuizComplete=Boolean(saved.finalQuizComplete);selected=saved.selected||"AAPL";
+ }else{
+  cash=10000;holdings={};history=[];journal=[];stats=freshStats();firstSector="";
+  lessonIndex=0;lessonPhase="study";lessonVisits=new Set();lessonAnswers={};lessonQuestions={};
+  finalQuiz=[];finalQuizIndex=0;finalQuizAnswer=null;finalQuizResults=[];finalQuizComplete=false;selected="AAPL";
+ }
+ $("accountModal").classList.add("hidden");
+ initializeMarket();savePlayerProgress();renderLeaderboard();
+ showToast(saved?"Welcome back, "+playerUsername+". Your saved progress loaded.":"Player profile created. Your progress will save in this browser.");
+}
 function renderTools(){renderJournal();updateRisk();renderLeaderboard()}
 
 function renderAll(){renderMetrics();renderStocks();renderSelected();renderHoldings();renderHistory();renderProfitability();renderQuests();renderLesson();renderJournal();updateRisk();renderLeaderboard()}
