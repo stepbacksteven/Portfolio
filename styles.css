@@ -59,3 +59,42 @@
 
 /* MarketSim clean full-width learning and compact leaderboard layout */
 .learning-row{display:block;width:100%;margin:16px 0 22px}.learning-row>.lesson-panel{width:100%;min-height:0;padding:22px}.learning-row .lesson-content{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}.learning-row .lesson-study{max-width:none}.learning-row .lesson-study h2{font-size:19px;margin:8px 0 12px}.learning-row .lesson-study>div#lessonText{max-width:1100px;font-size:12px;line-height:1.8}.learning-row .lesson-controls{display:flex;justify-content:space-between;align-items:center;gap:14px}.learning-row .lesson-practice{width:100%;padding-top:17px}.learning-row .lesson-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.learning-row .lesson-choice{min-height:48px}.learning-row .lesson-practice h3{font-size:15px}.learning-row .lesson-answer{font-size:12px!important}.learning-row .lesson-study.hidden,.learning-row .lesson-controls.hidden{display:none}.holdings-panel{margin-bottom:14px}.leaderboard-panel{margin-top:12px;padding:15px}.leaderboard-panel .section-heading{margin-bottom:7px}.leaderboard-list{max-height:420px;overflow:auto}.leaderboard-row{grid-template-columns:34px minmax(0,1fr) auto;padding:8px 2px}.leaderboard-rank{font-size:10px}.leaderboard-name{font-size:11px}.leaderboard-sub{font-size:9px}.leaderboard-return{font-size:10px}@media(max-width:760px){.learning-row .lesson-choices{grid-template-columns:1fr}.learning-row .lesson-controls{align-items:flex-start;flex-direction:column}.learning-row>.lesson-panel{padding:16px}}
+
+/* Chart School: aligned with Market Watch and a persistent quiz column */
+.main-column{gap:20px}
+.learning-row{display:block;width:100%;margin:0}
+.learning-row>.lesson-panel{width:100%;min-width:0;padding:22px;min-height:0}
+.learning-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(275px,.9fr);gap:20px;align-items:start}
+.lesson-study{min-width:0}
+.lesson-study h2{font-size:19px;margin:7px 0 13px}
+.lesson-study #lessonText{white-space:pre-line;color:#b4c1d0;font-size:12px;line-height:1.8}
+.lesson-quiz-column{position:sticky;top:88px;align-self:start;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 106px);overflow-y:auto;min-width:0}
+.learning-row .lesson-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;padding:11px 12px;background:#0d1722;border:1px solid var(--line);border-radius:7px}
+.learning-row .lesson-controls span{font:9px var(--mono);letter-spacing:.4px;color:var(--muted)}
+.learning-row .lesson-controls button{border:1px solid #3a536e;background:#1b2d40;color:#c4defa;padding:7px 10px;border-radius:5px;font-size:10px;cursor:pointer}
+.learning-row .lesson-controls button:disabled{opacity:.4;cursor:not-allowed}
+.learning-row .lesson-practice{display:block;background:#0d1722;border:1px solid var(--line);border-radius:7px;padding:15px;min-width:0}
+.learning-row .lesson-practice.hidden{display:none}
+.learning-row .lesson-practice h3{font-size:14px;line-height:1.55;margin:9px 0 12px}
+.learning-row .lesson-choices{display:grid;grid-template-columns:1fr;gap:8px}
+.learning-row .lesson-choice{min-width:0;min-height:43px;text-align:left;line-height:1.5;padding:9px 10px}
+.learning-row .lesson-answer{font-size:11px!important;line-height:1.6;color:#b3c1d0;margin:11px 0 0;min-height:32px}
+.lesson-next-button{width:100%;margin-top:13px;background:#243a51;border:1px solid #3a5877;color:#d3e7fb;border-radius:5px;padding:10px 12px;font-size:11px;font-weight:600;cursor:pointer}
+.lesson-next-button:disabled{opacity:.45;cursor:not-allowed}
+.lesson-visual{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.lesson-visual-card{min-width:0;padding:12px;background:#0c1520;border:1px solid var(--line);border-radius:7px}
+.lesson-visual-label{font:9px var(--mono);letter-spacing:.7px;color:var(--muted);margin-bottom:7px}
+.lesson-visual-card svg{width:100%;height:auto;display:block}
+.lesson-visual-card p,.lesson-visual-note{font-size:10px;line-height:1.6;color:#aab8c8;margin:8px 0 0}
+.candle-anatomy-card{grid-column:1/-1}
+.lesson-visual-note{grid-column:1/-1;padding:10px 12px;background:#111d2a;border-radius:5px}
+.learning-row .pattern-chart-wrap{height:140px;margin:10px 0;padding:8px;border:1px solid var(--line);border-radius:6px;background:#0a121c}
+.learning-row .pattern-chart-wrap.hidden{display:none}
+.learning-panel.final-quiz-mode .learning-layout{grid-template-columns:minmax(0,1fr)}
+.learning-row .lesson-study.hidden,.learning-row .lesson-controls.hidden{display:none}
+.learning-row .final-quiz-mode .lesson-quiz-column{position:static;max-height:none;overflow:visible;width:100%}
+.learning-row .final-quiz-mode .lesson-practice{width:100%;padding:20px}
+.learning-row .final-quiz-mode .lesson-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.learning-row .final-quiz-mode .lesson-choice{min-height:48px}
+@media(max-width:1050px){.learning-layout{grid-template-columns:minmax(0,1.25fr) minmax(250px,.9fr);gap:14px}.learning-row>.lesson-panel{padding:17px}}
+@media(max-width:760px){.learning-layout{grid-template-columns:1fr}.lesson-quiz-column{position:static;max-height:none;overflow:visible}.lesson-visual{grid-template-columns:1fr}.candle-anatomy-card{grid-column:auto}.learning-row .lesson-controls{position:static}.learning-row .final-quiz-mode .lesson-choices{grid-template-columns:1fr}.learning-row>.lesson-panel{padding:15px}}
