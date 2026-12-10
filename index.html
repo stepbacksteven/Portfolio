@@ -77,6 +77,21 @@
         </div>
         <div class="lesson-visual-note">This example closes above its opening price, so the candle is bullish for that interval. A bearish candle closes below its opening price.</div>
       </div>
+
+<div class="lesson-visual hidden" id="volumeDiagram">
+  <div class="lesson-visual-card">
+    <div class="lesson-visual-label">VOLUME BARS</div>
+    <svg viewBox="0 0 480 170" role="img" aria-label="Volume bars with different heights showing different numbers of shares traded">
+      <g stroke="#2b3a4d" stroke-width="1"><path d="M48 20H464M48 55H464M48 90H464M48 125H464"/></g>
+      <path d="M48 14V136H464" fill="none" stroke="#8290a3" stroke-width="1.5"/>
+      <g fill="#4b83b5"><rect x="82" y="95" width="38" height="41" rx="2"/><rect x="162" y="60" width="38" height="76" rx="2"/><rect x="242" y="27" width="38" height="109" rx="2"/><rect x="322" y="77" width="38" height="59" rx="2"/></g>
+      <g fill="#a9b8c9" font-size="10"><text x="4" y="19">Shares</text><text x="72" y="151">9:30</text><text x="152" y="151">9:31</text><text x="232" y="151">9:32</text><text x="312" y="151">9:33</text><text x="385" y="164">Time</text></g>
+      <path d="M262 24L262 9L386 9" stroke="#65a9ff" stroke-width="1.5" fill="none"/>
+      <text x="390" y="12" fill="#9bc8ff" font-size="10">Higher volume</text>
+    </svg>
+    <p>Each bar shows the number of shares traded during one interval. A taller bar means more shares changed hands.</p>
+  </div>
+</div>
 <div class="pattern-chart-wrap hidden" id="lessonPatternWrap"><canvas id="patternChart" aria-label="Random simulated chart pattern"></canvas></div>
         <div id="lessonChoices" class="lesson-choices"></div>
         <p id="lessonAnswer" class="lesson-answer" aria-live="polite">Read the explanation, then start the lesson quiz.</p>
