@@ -16,7 +16,7 @@ The live MarketSim site is a static GitHub Pages app connected to Supabase.
 
 Project ref: `fjctegpiyojvpcptxnsk`
 
-The migration `marketsim_shared_backend_v2` and follow-up function fix have already been applied to the connected project. Do not run the old SQL from an earlier version of this file over the live database.
+The migrations `marketsim_shared_backend_v2`, `fix_market_session_function_variable`, and `serialize_market_engine_and_trade_locks` have already been applied to the connected project. Do not run the old SQL from an earlier version of this file over the live database.
 
 ## Required Auth URL settings
 
