@@ -101,54 +101,119 @@ function renderProfitability(){let sells=history.filter(t=>t.side==="sell"),real
 function renderHistory(){$("tradeCount").textContent=history.length+" TRADES";$("tradeHistory").innerHTML=history.length?history.slice(0,7).map(t=>'<div class="history-row"><div class="history-left"><strong>'+t.ticker+' · '+t.shares+' shares</strong><small>'+t.time+' · '+t.dayLabel+'</small></div><div class="history-right"><span class="history-type '+(t.side==="buy"?"positive":"negative")+'">'+t.side.toUpperCase()+'</span><strong>'+money(t.total)+'</strong></div></div>').join(""):'<div class="empty-state">Your completed trades will show here.</div>'}
 function renderQuests(){let count=quests.filter(q=>q.done()).length,next=quests.findIndex(q=>!q.done()),q=quests[next];$("questSummary").textContent=count+" / 20 COMPLETE";$("questBar").style.width=(count/20*100)+"%";$("questList").innerHTML=q?'<div class="quest-row active-quest"><span class="quest-check">'+String(next+1).padStart(2,"0")+'</span><div><strong>'+q.title+'</strong><p>'+q.desc+'</p><small>Complete this objective to unlock the next quest.</small></div><span class="quest-state">ACTIVE</span></div>':'<div class="quest-row quest-done"><span class="quest-check">✓</span><div><strong>All 20 quests complete</strong><p>You have completed the current learning path.</p></div><span class="quest-state">DONE</span></div>'}
 function renderLesson(){
-const practice=$("lessonPractice"),patternWrap=$("lessonPatternWrap"),prev=$("prevLesson"),next=$("nextLesson"),panel=$("learningPanel");
-if(lessonPhase==="final"){
-panel.classList.add("final-quiz-mode");$("lessonStudy").classList.add("hidden");$("lessonControls").classList.add("hidden");
-$("lessonPhaseLabel").textContent=finalQuizComplete?"FINAL RESULTS":"FINAL QUIZ · MIXED QUESTIONS";
-$("lessonProgress").textContent=finalQuizComplete?"QUIZ COMPLETE":"QUESTION "+(finalQuizIndex+1)+" OF "+finalQuiz.length;
-prev.disabled=true;practice.classList.remove("hidden");
-if(finalQuizComplete){const score=finalQuizResults.filter(Boolean).length,total=finalQuiz.length,missed=total-score;$("lessonQuestion").textContent="Your final mark: "+score+" / "+total+" ("+Math.round(score/total*100)+"%)";$("lessonChoices").innerHTML="";$("lessonAnswer").textContent=missed===0?"Perfect score. You answered every question correctly.":"You got "+missed+" question"+(missed===1?"":"s")+" incorrect. Review the lessons before trying again.";next.textContent="Retry quiz";next.disabled=false;patternWrap.classList.add("hidden");return}
-const q=finalQuiz[finalQuizIndex];patternWrap.classList.toggle("hidden",q.source!==11);if(q.source===11)drawPattern();
-$("lessonQuestion").textContent=q.q;$("lessonChoices").innerHTML=q.choices.map((v,i)=>'<button class="lesson-choice '+(finalQuizAnswer===i?(i===q.correct?"correct":"incorrect"):"")+'" data-final-answer="'+i+'" '+(finalQuizAnswer!==null?"disabled":"")+'>'+String.fromCharCode(65+i)+". "+v+'</button>').join("");
-if(finalQuizAnswer===null){$("lessonAnswer").textContent="Choose the best answer.";next.textContent="Next question";next.disabled=true}
-else if(finalQuizAnswer===q.correct){$("lessonAnswer").textContent="Correct. "+q.why;next.textContent=finalQuizIndex===finalQuiz.length-1?"See final mark":"Next question";next.disabled=false}
-else{$("lessonAnswer").textContent="Incorrect. Correct answer: "+q.choices[q.correct]+". "+q.why;next.textContent=finalQuizIndex===finalQuiz.length-1?"See final mark":"Next question";next.disabled=false}
-return
-}
-panel.classList.remove("final-quiz-mode");$("lessonStudy").classList.remove("hidden");$("lessonControls").classList.remove("hidden");practice.classList.remove("hidden");
-const l=lessons[lessonIndex],answered=lessonAnswers[lessonIndex];
-let correct=l.kind==="pattern"&&patternQuiz?patternQuiz.answer:l.correct;
-$("lessonProgress").textContent="LESSON "+(lessonIndex+1)+" OF "+lessons.length;
-$("lessonTitle").textContent=l.title;$("lessonText").textContent=l.text;
-$("chartBasicsVisual").classList.toggle("hidden",lessonIndex!==0);
-$("candleDiagram").classList.toggle("hidden",lessonIndex!==1);
-if(l.kind==="pattern"&&patternQuizIndex!==lessonIndex){patternQuiz=newPattern();patternQuizIndex=lessonIndex;correct=patternQuiz.answer}
-patternWrap.classList.toggle("hidden",l.kind!=="pattern");
-const choices=l.kind==="pattern"&&patternQuiz?patternQuiz.choices:l.choices;
-$("lessonQuestion").textContent=lessonPhase==="study"?"Read the lesson first":(l.kind==="pattern"?"Which price structure is shown in the chart?":l.q);
-if(lessonPhase==="study"){
-$("lessonPhaseLabel").textContent="LESSON QUIZ";
-$("lessonChoices").innerHTML="";
-$("lessonAnswer").textContent="The quiz stays here while you read. When you are ready, start the question.";
-next.textContent="Start lesson quiz";next.disabled=false;
-}else{
-const passed=answered===correct;
-$("lessonPhaseLabel").textContent="QUESTION "+(lessonIndex+1)+" · CHECK YOUR UNDERSTANDING";
-$("lessonChoices").innerHTML=choices.map((choice,i)=>'<button class="lesson-choice '+(answered===i?(i===correct?"correct":"incorrect"):"")+'" data-answer="'+i+'" '+(passed?"disabled":"")+'>'+String.fromCharCode(65+i)+". "+choice+'</button>').join("");
-$("lessonAnswer").textContent=answered===undefined?"Choose the best answer to pass this lesson.":passed?"Correct. "+(l.kind==="pattern"?patternQuiz.why:l.why):"Not quite. "+(l.kind==="pattern"?patternQuiz.why:l.why);
-next.textContent=passed?(lessonIndex===lessons.length-1?"Start final quiz":"Next lesson"):"Answer correctly to continue";next.disabled=!passed;
-if(passed)lessonVisits.add(lessonIndex);
-}
-prev.disabled=lessonIndex===0;
+ const practice=$("lessonPractice"),patternWrap=$("lessonPatternWrap"),prev=$("prevLesson"),next=$("nextLesson"),panel=$("learningPanel");
+ function showVisual(question){
+  const visual=question?.visual||"";
+  $("chartBasicsVisual").classList.toggle("hidden",visual!=="charts");
+  $("candleDiagram").classList.toggle("hidden",visual!=="candles");
+  patternWrap.classList.toggle("hidden",visual!=="pattern");
+  if(visual==="pattern"&&question.patternData){patternData=question.patternData.slice();patternLabel=question.patternLabel||"";drawPattern()}
+ }
+ if(lessonPhase==="final"){
+  panel.classList.add("final-quiz-mode");$("lessonStudy").classList.add("hidden");$("lessonControls").classList.add("hidden");prev.disabled=true;practice.classList.remove("hidden");
+  if(finalQuizComplete){
+   const score=finalQuizResults.filter(Boolean).length,total=finalQuiz.length,missed=total-score;
+   $("lessonPhaseLabel").textContent="FINAL RESULTS";$("lessonProgress").textContent="QUIZ COMPLETE";
+   $("lessonQuestion").textContent="Your final mark: "+score+" / "+total+" ("+Math.round(score/total*100)+"%)";
+   $("lessonChoices").innerHTML="";$("lessonAnswer").textContent=missed===0?"Perfect score. You answered every question correctly.":"You got "+missed+" question"+(missed===1?"":"s")+" incorrect. Review the lessons before trying again.";
+   next.textContent="Retry quiz";next.disabled=false;showVisual(null);return;
+  }
+  const question=finalQuiz[finalQuizIndex];showVisual(question);
+  $("lessonPhaseLabel").textContent="FINAL QUIZ · MIXED QUESTIONS";$("lessonProgress").textContent="QUESTION "+(finalQuizIndex+1)+" OF "+finalQuiz.length;
+  $("lessonQuestion").textContent=question.q;
+  $("lessonChoices").innerHTML=question.choices.map((choice,i)=>'<button class="lesson-choice '+(finalQuizAnswer===i?(i===question.correct?"correct":"incorrect"):"")+'" data-final-answer="'+i+'" '+(finalQuizAnswer!==null?"disabled":"")+'>'+String.fromCharCode(65+i)+". "+choice+'</button>').join("");
+  if(finalQuizAnswer===null){$("lessonAnswer").textContent="Choose the best answer.";next.textContent="Next question";next.disabled=true}
+  else if(finalQuizAnswer===question.correct){$("lessonAnswer").textContent="Correct. "+question.why;next.textContent=finalQuizIndex===finalQuiz.length-1?"See final mark":"Next question";next.disabled=false}
+  else{$("lessonAnswer").textContent="Incorrect. Correct answer: "+question.choices[question.correct]+". "+question.why;next.textContent=finalQuizIndex===finalQuiz.length-1?"See final mark":"Next question";next.disabled=false}
+  return;
+ }
+ panel.classList.remove("final-quiz-mode");$("lessonStudy").classList.remove("hidden");$("lessonControls").classList.remove("hidden");practice.classList.remove("hidden");
+ const lesson=lessons[lessonIndex],question=prepareLessonQuestion(lessonIndex),answer=lessonAnswers[lessonIndex],passed=answer===question.correct;
+ $("lessonProgress").textContent="LESSON "+(lessonIndex+1)+" OF "+lessons.length;$("lessonTitle").textContent=lesson.title;$("lessonText").textContent=lesson.text;showVisual(question);
+ if(lessonPhase==="study"){
+  $("lessonPhaseLabel").textContent="LESSON QUIZ";$("lessonQuestion").textContent="Read the lesson first";$("lessonChoices").innerHTML="";
+  $("lessonAnswer").textContent="The question stays here while you study. Start the quiz when you are ready.";next.textContent="Start lesson quiz";next.disabled=false;
+ }else{
+  $("lessonPhaseLabel").textContent="QUESTION "+(lessonIndex+1)+" · CHECK YOUR UNDERSTANDING";$("lessonQuestion").textContent=question.q;
+  $("lessonChoices").innerHTML=question.choices.map((choice,i)=>'<button class="lesson-choice '+(answer===i?(i===question.correct?"correct":"incorrect"):"")+'" data-answer="'+i+'" '+(passed?"disabled":"")+'>'+String.fromCharCode(65+i)+". "+choice+'</button>').join("");
+  $("lessonAnswer").textContent=answer===undefined?"Choose the best answer.":passed?"Correct. "+question.why:"Not quite. Correct answer: "+question.choices[question.correct]+". "+question.why;
+  next.textContent=passed?(lessonIndex===lessons.length-1?"Start final quiz":"Next lesson"):"Answer correctly to continue";next.disabled=!passed;
+  if(passed)lessonVisits.add(lessonIndex);
+ }
+ prev.disabled=lessonIndex===0;
 }
 
 const challengeSet=[{"prompt":"A company closes above resistance and then holds above the zone during a retest. What is the strongest interpretation?","choices":["Possible breakout confirmation","Guaranteed price increase","Automatic sell signal","Proof that volume will stay high"],"answer":0,"why":"A close above resistance followed by a successful retest adds evidence of a breakout, but it does not guarantee continuation."},{"prompt":"You buy 10 virtual shares at $40. Your planned exit is $37. What is the estimated price difference for the full position?","choices":["$3","$30","$37","$400"],"answer":1,"why":"The difference is $3 per share. Ten shares create an estimated $30 difference before fees or slippage."},{"prompt":"Price makes a lower high after a long rise. What is the most useful next step?","choices":["Assume the trend has ended","Check support and wait for more evidence","Immediately increase the position","Ignore the previous swing lows"],"answer":1,"why":"A lower high can warn of weakening momentum. Check whether the broader structure also changes."},{"prompt":"One stock represents 65% of your virtual portfolio. What risk does this create?","choices":["High company-specific exposure","Guaranteed higher returns","No added risk","Automatic diversification"],"answer":0,"why":"A large position makes the portfolio depend heavily on one company."},{"prompt":"Price briefly trades above resistance but closes back inside the range. What does this suggest?","choices":["A confirmed breakout","A possible false breakout","A guaranteed uptrend","A dividend payment"],"answer":1,"why":"A move above the level that fails to hold and closes back inside the range may be a false breakout."},{"prompt":"Price closes above resistance while volume is much higher than usual. What does that add?","choices":["More evidence of participation in the move","Proof the price cannot fall","A guarantee that the company is profitable","Evidence that the stock has no volatility"],"answer":0,"why":"Higher-than-usual volume can show more participation, but it cannot guarantee that the breakout will continue."}];;
 const patterns=[
-{label:"Uptrend",kind:"up",choices:["Uptrend","Downtrend","Sideways"],answer:0,why:"Higher highs and higher lows form an uptrend."},
-{label:"Downtrend",kind:"down",choices:["Sideways","Downtrend","Uptrend"],answer:1,why:"Lower highs and lower lows form a downtrend."},
-{label:"Sideways range",kind:"side",choices:["Breakout","Sideways range","Downtrend"],answer:1,why:"Price repeatedly moves within a fairly consistent high and low zone."},
-{label:"Rising breakout",kind:"break",choices:["Falling channel","Rising breakout","Sideways range"],answer:1,why:"Price moves above a prior range and holds near the upper area."}
+{label:"Double top",kind:"doubleTop",why:"Two similar peaks with a pullback between them form a double top."},
+{label:"Double bottom",kind:"doubleBottom",why:"Two similar lows with a rebound between them form a double bottom."},
+{label:"Head and shoulders",kind:"headShoulders",why:"Three peaks appear, with the central head higher than the two shoulders."},
+{label:"Inverse head and shoulders",kind:"inverseHeadShoulders",why:"Three troughs appear, with the central head lower than the two outer shoulders."},
+{label:"Ascending triangle",kind:"ascendingTriangle",why:"The upper boundary is relatively flat while the pullback lows rise."},
+{label:"Descending triangle",kind:"descendingTriangle",why:"The lower boundary is relatively flat while the rally highs fall."},
+{label:"Symmetrical triangle",kind:"symmetricalTriangle",why:"The highs fall and the lows rise, creating two converging boundaries."},
+{label:"Bullish flag",kind:"bullFlag",why:"A sharp rise is followed by a short, slightly downward consolidation."},
+{label:"Bearish flag",kind:"bearFlag",why:"A sharp decline is followed by a short, slightly upward consolidation."},
+{label:"Bullish pennant",kind:"bullPennant",why:"A strong rise is followed by a compact, converging pause."},
+{label:"Bearish pennant",kind:"bearPennant",why:"A sharp decline is followed by a compact, converging pause."},
+{label:"Rising wedge",kind:"risingWedge",why:"Both boundaries rise but converge as the range narrows."},
+{label:"Falling wedge",kind:"fallingWedge",why:"Both boundaries fall but converge as the range narrows."},
+{label:"Rising channel",kind:"risingChannel",why:"Price swings between two roughly parallel upward-sloping boundaries."},
+{label:"Falling channel",kind:"fallingChannel",why:"Price swings between two roughly parallel downward-sloping boundaries."},
+{label:"Sideways range",kind:"sidewaysRange",why:"Price repeatedly moves between fairly horizontal upper and lower areas."}
 ];
+function patternAnchors(kind){
+ const map={
+  doubleTop:[100,108,103,110,104,109,101,97,94],doubleBottom:[110,101,106,100,107,99,106,112,116],
+  headShoulders:[100,108,103,115,104,109,101,106,98],inverseHeadShoulders:[110,101,106,94,105,100,110,104,116],
+  ascendingTriangle:[96,104,99,104,101,104,103,104,101,108],descendingTriangle:[108,100,105,100,102,100,101,100,103,95],
+  symmetricalTriangle:[100,110,92,108,94,106,96,104,98,102],bullFlag:[78,84,91,99,108,115,112,110,108,107,111,117],
+  bearFlag:[122,116,108,99,91,84,87,89,91,92,88,82],bullPennant:[78,88,98,110,120,115,109,114,110,117],
+  bearPennant:[122,112,102,91,80,85,91,86,90,82],risingWedge:[90,96,93,99,96,101,99,103,101,104],
+  fallingWedge:[112,106,109,101,104,98,101,96,98,94],risingChannel:[92,101,96,105,100,109,104,113,108,117],
+  fallingChannel:[118,109,114,105,110,101,106,97,102,93],sidewaysRange:[100,108,102,107,101,108,103,106,100,107]
+ };
+ return map[kind]||map.sidewaysRange;
+}
+function generatePatternSeries(kind){
+ const anchors=patternAnchors(kind),data=[],pointsPerSegment=6;
+ for(let i=0;i<anchors.length-1;i++){for(let j=0;j<pointsPerSegment;j++){const t=j/pointsPerSegment,base=anchors[i]+(anchors[i+1]-anchors[i])*t;data.push(base+normalNoise()*.24)}}
+ data.push(anchors[anchors.length-1]);return data;
+}
+function newPattern(kind){
+ const pattern=patterns.find(item=>item.kind===kind)||patterns[Math.floor(Math.random()*patterns.length)];
+ patternLabel=pattern.label;patternAnswer=pattern.kind;patternData=generatePatternSeries(pattern.kind);drawPattern();return pattern;
+}
+function shuffleQuestion(question){
+ const answers=question.choices.map((choice,index)=>({choice,correct:index===question.correct}));
+ for(let i=answers.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[answers[i],answers[j]]=[answers[j],answers[i]]}
+ return {...question,choices:answers.map(item=>item.choice),correct:answers.findIndex(item=>item.correct)};
+}
+function prepareLessonQuestion(index,forceNew=false){
+ if(!forceNew&&lessonQuestions[index])return lessonQuestions[index];
+ const lesson=lessons[index];let question;
+ if(lesson.kind==="pattern"){
+  const options=lesson.patternOptions||["sidewaysRange"],selectedKind=options[Math.floor(Math.random()*options.length)];
+  const correctPattern=patterns.find(item=>item.kind===selectedKind)||patterns[0],distractors=patterns.filter(item=>item.kind!==selectedKind).sort(()=>Math.random()-.5).slice(0,3);
+  question=shuffleQuestion({q:lesson.q||"Which chart pattern is shown?",choices:[correctPattern.label,...distractors.map(item=>item.label)],correct:0,why:correctPattern.why,visual:"pattern",patternKind:selectedKind,patternLabel:correctPattern.label,patternData:generatePatternSeries(selectedKind)});
+ }else question=shuffleQuestion({...lesson});
+ lessonQuestions[index]=question;return question;
+}
+function buildFinalQuiz(){
+ const course=lessons.map((lesson,index)=>({...prepareLessonQuestion(index,true),source:index}));
+ const scenarios=challengeSet.map((item,index)=>({...shuffleQuestion({q:item.prompt,choices:item.choices,correct:item.answer,why:item.why}),source:"scenario"+index}));
+ const quiz=[...course,...scenarios];
+ for(let i=quiz.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[quiz[i],quiz[j]]=[quiz[j],quiz[i]]}
+ return quiz;
+}
+function drawPattern(){
+ let cv=$("patternChart"),ctx=cv.getContext("2d"),w=cv.clientWidth||500,h=cv.clientHeight||118,dpr=window.devicePixelRatio||1;
+ cv.width=w*dpr;cv.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ let lo=Math.min(...patternData),hi=Math.max(...patternData),pad=(hi-lo)*.15||1;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#263447";
+ for(let i=1;i<4;i++){ctx.beginPath();ctx.moveTo(5,i*h/4);ctx.lineTo(w-5,i*h/4);ctx.stroke()}
+ ctx.beginPath();patternData.forEach((value,i)=>{let x=8+i*(w-16)/(patternData.length-1),y=7+(hi+pad-value)/(hi-lo+2*pad)*(h-14);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+ ctx.strokeStyle="#65a9ff";ctx.lineWidth=2;ctx.stroke();
+}
 function renderJournal(){$("journalCount").textContent=journal.length+" ENTRIES";$("journalList").innerHTML=journal.length?journal.slice(0,12).map(j=>'<div class="journal-entry"><div><strong>'+j.side.toUpperCase()+' '+j.ticker+' · '+j.shares+' shares</strong><small>'+j.time+' · DAY '+j.day+'</small></div><div class="journal-result '+(j.realized===null?"":j.realized>=0?"positive":"negative")+'">'+(j.realized===null?"OPENED":(j.realized>=0?"+":"")+money(j.realized))+'</div><p>'+escapeText(j.reason)+'</p></div>').join(""):'<div class="empty-state">Your trade reasons and results will appear here.</div>'}
 function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function updateRisk(){let c=company(selected),qty=Math.max(0,Math.floor(Number($("quantity").value)||0)),stop=Number($("riskStop").value),valid=Number.isFinite(stop)&&stop>0&&qty>0&&(side==="buy"?stop<c.price:stop>c.price),risk=valid?Math.abs(c.price-stop)*qty:0,exposure=qty*c.price/Math.max(1,portfolio())*100;let message=valid?'<strong>'+money(risk)+'</strong>Estimated loss at stop · '+pct(risk/Math.max(1,portfolio())*100)+' of portfolio<br>Order value '+money(qty*c.price)+' · Exposure '+pct(exposure):"Enter a valid stop level "+(side==="buy"?"below":"above")+" the current price to estimate risk."; $("riskEstimate").innerHTML=message;$("riskPanelResult").innerHTML=valid?'<span>ESTIMATED LOSS AT STOP</span><strong class="'+(risk/Math.max(1,portfolio())>.05?"negative":"")+'">'+money(risk)+'</strong><span>'+qty+' shares · '+money(Math.abs(c.price-stop))+' risk per share</span><br><span>Portfolio impact: '+pct(risk/Math.max(1,portfolio())*100)+'</span>':"Set a valid stop price in the order panel. The estimate updates with your share quantity and selected company."}
@@ -160,182 +225,12 @@ function renderTools(){renderJournal();updateRisk();renderLeaderboard()}
 function renderAll(){renderMetrics();renderStocks();renderSelected();renderHoldings();renderHistory();renderProfitability();renderQuests();renderLesson();renderJournal();updateRisk();renderLeaderboard()}
 function selectStock(t){if(!company(t))return;selected=t;stats.inspectViewed=true;if(firstSector&&company(t).sector!==firstSector)stats.sectorViewed=true;renderAll()}
 function setSide(s){side=s;document.querySelectorAll(".trade-side").forEach(b=>b.classList.toggle("active",b.dataset.side===s));renderSelected();updateRisk()}
-function tradeLocal(){if(!marketOpen||pausedForFeedback)return;let c=company(selected),qty=Math.floor(Number($("quantity").value)||0);if(qty<1)return;let total=qty*c.price;if(side==="buy"&&total>cash){showToast("This order costs "+money(total)+", but you only have "+money(cash)+" available. Reduce the share quantity.");return}if(side==="sell"&&qty>(holdings[selected]?.shares||0)){showToast("You own "+(holdings[selected]?.shares||0)+" "+selected+" shares. Reduce the sell quantity.");return}
+function trade(){if(!marketOpen||pausedForFeedback)return;let c=company(selected),qty=Math.floor(Number($("quantity").value)||0);if(qty<1)return;let total=qty*c.price;if(side==="buy"&&total>cash){showToast("This order costs "+money(total)+", but you only have "+money(cash)+" available. Reduce the share quantity.");return}if(side==="sell"&&qty>(holdings[selected]?.shares||0)){showToast("You own "+(holdings[selected]?.shares||0)+" "+selected+" shares. Reduce the sell quantity.");return}
 let beforeValue=portfolio(),beforeShares=holdings[selected]?.shares||0,averageCostBefore=holdings[selected]?.cost||c.price,recent=c.history.slice(-120),trendStart=recent[Math.max(0,recent.length-31)]||c.price,trend=(c.price/trendStart-1)*100,volatility=c.vol,priorLow=Math.min(...recent),priorHigh=Math.max(...recent),rangePosition=priorHigh===priorLow?0.5:(c.price-priorLow)/(priorHigh-priorLow),exposure=total/Math.max(1,beforeValue)*100,realized=null,costBasis=null;
 if(side==="buy"){let old=holdings[selected]||{shares:0,cost:0},n=old.shares+qty;holdings[selected]={shares:n,cost:(old.shares*old.cost+total)/n};cash-=total;if(!firstSector)firstSector=c.sector;if(exposure<=10)stats.sizedBuy=true;if(trend>0.03)stats.boughtWithUptrend=true}
 else{let h=holdings[selected];costBasis=averageCostBefore*qty;realized=(c.price-averageCostBefore)*qty;cash+=total;h.shares-=qty;if(h.shares>0)stats.partialSale=true;else delete holdings[selected];if(realized>0)stats.profitableSale=true}
 let reason=$("tradeReason").value.trim()||"No reason recorded.";let rec={side,ticker:selected,shares:qty,total,price:c.price,reason,time:clockTime(),dayLabel:"DAY "+day,day:day,absoluteSecond:(day-1)*DAY_SECONDS+tick,realized:realized,costBasis:costBasis,averageCost:averageCostBefore,exposure:exposure,trend:trend,rangePosition:rangePosition,priorLow:priorLow,priorHigh:priorHigh};history.unshift(rec);journal.unshift({side,ticker:selected,shares:qty,price:c.price,total,reason,time:rec.time,day:day,realized,costBasis});$("tradeReason").value="";renderAll();pausedForFeedback=true;if(timer)clearInterval(timer);showTradeFeedback(rec,{trend:trend,priorLow:priorLow,priorHigh:priorHigh,rangePosition:rangePosition,exposure:exposure,realized:realized,costBasis:costBasis,averageCostBefore:averageCostBefore,beforeShares:beforeShares,volatility:volatility});}
 
-function applySharedStockRow(row,addHistory=true){
- const c=company(row.ticker);if(!c)return;
- const previous=c.price,nextPrice=Number(row.price);
- c.price=nextPrice;c.vol=Number(row.volatility);c.beta=Number(row.beta);c.trend=Number(row.drift);
- c.dayOpen=Number(row.day_open);c.dayStart=c.dayOpen;c.dayHigh=Number(row.day_high);c.dayLow=Number(row.day_low);
- if(addHistory&&Math.abs(nextPrice-previous)>0.0000001){
-  c.history.push(nextPrice);if(c.history.length>1200)c.history.shift();
-  c.candles.push({open:previous,high:Math.max(previous,nextPrice),low:Math.min(previous,nextPrice),close:nextPrice,second:(day-1)*DAY_SECONDS+tick});
-  if(c.candles.length>30000)c.candles.shift();
- }
-}
-async function refreshSharedPlayer(){
- const [profileResult,holdingsResult]=await Promise.all([
-  backendClient.from("player_profiles").select("username,cash").eq("user_id",backendUserId).single(),
-  backendClient.from("player_holdings").select("ticker,shares,average_cost").eq("user_id",backendUserId)
- ]);
- if(profileResult.error)throw profileResult.error;
- if(holdingsResult.error)throw holdingsResult.error;
- backendUsername=profileResult.data.username;cash=Number(profileResult.data.cash);
- holdings={};
- (holdingsResult.data||[]).forEach(row=>{holdings[row.ticker]={shares:Number(row.shares),cost:Number(row.average_cost)}});
-}
-async function refreshSharedLeaderboard(){
- if(!backendClient||!backendActive)return;
- const {data,error}=await backendClient.rpc("get_leaderboard");
- if(error){console.error("Leaderboard refresh failed:",error.message);return}
- leaderboardPeers=(data||[]).map(row=>({name:row.username,value:Number(row.portfolio_value),mine:row.username===backendUsername}));
- renderLeaderboard();
-}
-async function refreshSharedSnapshot(){
- if(!backendClient||!backendActive)return;
- const [stocksResult,stateResult]=await Promise.all([
-  backendClient.from("market_stocks").select("*"),
-  backendClient.from("market_state").select("*").eq("id",true).single()
- ]);
- if(stocksResult.error||stateResult.error)return;
- (stocksResult.data||[]).forEach(row=>applySharedStockRow(row,true));
- day=Number(stateResult.data.day_number);tick=Number(stateResult.data.tick_in_day);marketOpen=true;
- renderMetrics();renderStocks();renderSelected();renderHoldings();
-}
-async function startSharedSimulation(){
- const [profileResult,stocksResult,stateResult,holdingsResult,dailyResult]=await Promise.all([
-  backendClient.from("player_profiles").select("username,cash").eq("user_id",backendUserId).single(),
-  backendClient.from("market_stocks").select("*"),
-  backendClient.from("market_state").select("*").eq("id",true).single(),
-  backendClient.from("player_holdings").select("ticker,shares,average_cost").eq("user_id",backendUserId),
-  backendClient.from("daily_candles").select("*").order("day_number",{ascending:true}).limit(80)
- ]);
- for(const result of [profileResult,stocksResult,stateResult,holdingsResult,dailyResult])if(result.error)throw result.error;
- if(timer){clearInterval(timer);timer=null}
- resetState();if(timer){clearInterval(timer);timer=null}
- backendActive=true;backendUsername=profileResult.data.username;cash=Number(profileResult.data.cash);
- day=Number(stateResult.data.day_number);tick=Number(stateResult.data.tick_in_day);marketOpen=true;
- const remoteByTicker=Object.fromEntries((stocksResult.data||[]).map(row=>[row.ticker,row]));
- const dailyByTicker={};
- (dailyResult.data||[]).forEach(row=>{(dailyByTicker[row.ticker]??=[]).push({day:Number(row.day_number),open:Number(row.open),high:Number(row.high),low:Number(row.low),close:Number(row.close)})});
- companies=seed.map(base=>{
-  const row=remoteByTicker[base.ticker];if(!row)return {...base};
-  const current=Number(row.price);
-  const c={...base,price:current,vol:Number(row.volatility),beta:Number(row.beta),trend:Number(row.drift)};
-  makeRandomHistory(c);
-  const scale=current/c.price;
-  c.history=c.history.map(value=>value*scale);
-  c.candles=c.candles.map(bar=>({...bar,open:bar.open*scale,high:bar.high*scale,low:bar.low*scale,close:bar.close*scale}));
-  c.dayBars=dailyByTicker[base.ticker]?.length?dailyByTicker[base.ticker]:c.dayBars.map(bar=>({...bar,open:bar.open*scale,high:bar.high*scale,low:bar.low*scale,close:bar.close*scale}));
-  c.price=current;c.dayOpen=Number(row.day_open);c.dayStart=c.dayOpen;c.dayHigh=Number(row.day_high);c.dayLow=Number(row.day_low);
-  return c;
- });
- holdings={};
- (holdingsResult.data||[]).forEach(row=>{holdings[row.ticker]={shares:Number(row.shares),cost:Number(row.average_cost)}});
- history=[];journal=[];pausedForFeedback=false;
- dayStartValue=portfolio();dayStartCash=cash;dayStartHistory=0;
- renderAll();renderTools();await refreshSharedLeaderboard();
- if(backendChannel)await backendClient.removeChannel(backendChannel);
- backendChannel=backendClient.channel("marketsim-shared-market")
-  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"market_stocks"},payload=>{
-   applySharedStockRow(payload.new,true);
-   renderMetrics();renderStocks();if(payload.new.ticker===selected)renderSelected();renderHoldings();
-  })
-  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"market_state"},payload=>{
-   day=Number(payload.new.day_number);tick=Number(payload.new.tick_in_day);marketOpen=true;renderMetrics();
-  })
-  .subscribe();
- if(leaderboardRefreshTimer)clearInterval(leaderboardRefreshTimer);
- leaderboardRefreshTimer=setInterval(()=>{refreshSharedLeaderboard();refreshSharedSnapshot()},5000);
- $("accountModal").classList.add("hidden");
- showToast("Connected to the shared MarketSim. Your profile and holdings loaded.");
-}
-async function bootMarketSim(){
- $("accountForm").addEventListener("submit",submitPlayerRegistration);$("accountLocalBtn").onclick=()=>{$("accountModal").classList.add("hidden");backendActive=false;if(!timer)resetState();renderTools()};bootMarketSim();
- const config=window.MARKETSIM_BACKEND_CONFIG||{};
- const configured=Boolean(config.supabaseUrl&&config.publishableKey&&window.supabase&&window.supabase.createClient);
- if(!configured){
-  $("accountTitle").textContent="Shared market setup";
-  $("accountDescription").textContent="Shared accounts are not connected yet. Apply supabase/schema.sql, then add your Supabase Project URL and Publishable key to backend-config.js. Local practice works below, but it does not sync or save between visits.";
-  $("accountForm").classList.add("hidden");$("accountLocalBtn").classList.remove("hidden");
-  $("accountStatus").textContent="Shared mode is not active.";
-  $("accountModal").classList.remove("hidden");return;
- }
- if(timer){clearInterval(timer);timer=null}
- try{
-  backendClient=window.supabase.createClient(config.supabaseUrl,config.publishableKey);
-  let {data:sessionResult,error:sessionError}=await backendClient.auth.getSession();
-  if(sessionError)throw sessionError;
-  let session=sessionResult.session;
-  if(!session){
-   const signInResult=await backendClient.auth.signInAnonymously();
-   if(signInResult.error)throw signInResult.error;
-   session=signInResult.data.session;
-  }
-  if(!session?.user?.id)throw new Error("Could not create a player session. Check that Anonymous Sign-ins are enabled.");
-  backendUserId=session.user.id;
-  const {data:profile,error:profileError}=await backendClient.from("player_profiles").select("username,cash").eq("user_id",backendUserId).maybeSingle();
-  if(profileError)throw profileError;
-  if(profile){backendUsername=profile.username;await startSharedSimulation();return}
-  $("accountTitle").textContent="Choose your username";
-  $("accountDescription").textContent="Enter a unique username for the shared leaderboard. No email or password is needed.";
-  $("accountForm").classList.remove("hidden");$("accountLocalBtn").classList.add("hidden");
-  $("accountStatus").textContent="Use 3 to 16 letters, numbers, or underscores.";
-  $("accountModal").classList.remove("hidden");
- }catch(error){
-  backendActive=false;
-  $("accountTitle").textContent="Could not connect to shared mode";
-  $("accountDescription").textContent="Check your Supabase URL, Publishable key, database setup, and Anonymous Sign-ins setting.";
-  $("accountForm").classList.add("hidden");$("accountLocalBtn").classList.remove("hidden");
-  $("accountStatus").textContent=error.message||"Connection failed.";
-  $("accountModal").classList.remove("hidden");
-  resetState();renderTools();
- }
-}
-async function submitPlayerRegistration(event){
- event.preventDefault();if(!backendClient||!backendUserId)return;
- const username=$("accountUsername").value.trim(),button=$("joinMarketBtn");
- button.disabled=true;$("accountStatus").textContent="Creating your player profile...";
- try{
-  const {error}=await backendClient.rpc("register_player",{p_username:username});
-  if(error)throw error;
-  await startSharedSimulation();
- }catch(error){$("accountStatus").textContent=error.message||"Could not create the player profile.";button.disabled=false}
-}
-async function tradeShared(){
- if(!backendActive||!marketOpen||pausedForFeedback)return;
- const ticker=selected,tradeSide=side,c=company(selected),qty=Math.floor(Number($("quantity").value)||0);
- if(qty<1)return;
- const total=qty*c.price;
- if(tradeSide==="buy"&&total>cash){showToast("This order costs "+money(total)+", but you only have "+money(cash)+" available. Reduce the share quantity.");return}
- if(tradeSide==="sell"&&qty>(holdings[selected]?.shares||0)){showToast("You own "+(holdings[selected]?.shares||0)+" "+selected+" shares. Reduce the sell quantity.");return}
- const beforeValue=portfolio(),beforeShares=holdings[selected]?.shares||0,averageCostBefore=holdings[selected]?.cost||c.price;
- const recent=c.history.slice(-120),trendStart=recent[Math.max(0,recent.length-31)]||c.price,trend=(c.price/trendStart-1)*100;
- const priorLow=Math.min(...recent),priorHigh=Math.max(...recent),rangePosition=priorHigh===priorLow?0.5:(c.price-priorLow)/(priorHigh-priorLow);
- const exposure=total/Math.max(1,beforeValue)*100,volatility=c.vol;
- const {data:result,error}=await backendClient.rpc("place_market_trade",{p_ticker:ticker,p_side:tradeSide,p_shares:qty});
- if(error){showToast(error.message||"Trade failed.");return}
- const executionPrice=Number(result.execution_price),realized=tradeSide==="sell"?Number(result.realized_pl):null,costBasis=tradeSide==="sell"?averageCostBefore*qty:null;
- try{
-  await refreshSharedPlayer();
-  const {data:stockRow,error:stockError}=await backendClient.from("market_stocks").select("*").eq("ticker",ticker).single();
-  if(stockError)throw stockError;
-  applySharedStockRow(stockRow,false);
- }catch(error){showToast("Trade completed. Refreshing your shared account failed: "+error.message)}
- const rec={side:tradeSide,ticker:ticker,shares:qty,total:Number(result.total),price:executionPrice,time:clockTime(),dayLabel:"DAY "+day,day:day,absoluteSecond:(day-1)*DAY_SECONDS+tick,realized:realized,costBasis:costBasis,averageCost:averageCostBefore,exposure:exposure,trend:trend,rangePosition:rangePosition,priorLow:priorLow,priorHigh:priorHigh};
- history.unshift(rec);renderAll();pausedForFeedback=true;
- showTradeFeedback(rec,{trend:trend,priorLow:priorLow,priorHigh:priorHigh,rangePosition:rangePosition,exposure:exposure,realized:realized,costBasis:costBasis,averageCostBefore:averageCostBefore,beforeShares:beforeShares,volatility:volatility});
- const modalLabel=$("tradeFeedbackModal").querySelector(".modal-top .eyebrow");
- if(modalLabel)modalLabel.textContent="TRADE REVIEW · GLOBAL MARKET LIVE";
- const footerText=$("tradeFeedbackModal").querySelector(".review-footer span");
- if(footerText)footerText.textContent="The shared market keeps running. Close this review to place another order.";
- refreshSharedLeaderboard();
-}
-function trade(){if(backendActive){tradeShared();return}tradeLocal()}
 function showTradeFeedback(t,m){let buy=t.side==="buy",sections=[],timing="",pattern="",sizing="",outcome="",next="",rangeRisk="";
 if(buy){if(m.rangePosition>0.8)timing="Late-entry risk. Your buy is in the top 20% of the last 120 simulated seconds, near the recent high of "+money(m.priorHigh)+". You may be buying after much of this short move has already happened. A more patient setup is a pullback that holds above support, or a breakout that stays above resistance after the first move.";
 else if(m.rangePosition<0.25)timing="Early-entry area. Your buy is in the bottom 25% of the recent range, near "+money(m.priorLow)+". A low price alone is not a buy signal. Look for a higher low or a move above a recent minor high to confirm buyers are returning.";
