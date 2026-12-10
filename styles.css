@@ -116,3 +116,13 @@
 .account-status{min-height:18px;color:#a9bdd2;font-size:11px;line-height:1.5}
 .account-modal .subtle-button{width:100%;margin:8px 0 0}
 .account-modal .help-note{margin-top:14px;line-height:1.6}
+
+/* Keep learning visuals readable inside the fixed quiz column */
+.lesson-quiz-column .lesson-visual{grid-template-columns:minmax(0,1fr);gap:9px;margin:10px 0}
+.lesson-quiz-column .lesson-visual-card{padding:10px}
+.lesson-quiz-column .lesson-visual-card svg{max-height:180px}
+.lesson-quiz-column .candle-anatomy-card{grid-column:auto}
+.lesson-quiz-column .lesson-visual-note{grid-column:auto}
+.lesson-quiz-column .lesson-visual-card p{font-size:10px;line-height:1.55}
+.main-column{gap:20px}
+.learning-row{margin-top:0}
