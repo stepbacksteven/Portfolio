@@ -149,3 +149,8 @@
 .learning-row .lesson-panel.final-quiz-mode .lesson-choices{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .lesson-visual.hidden,.pattern-chart-wrap.hidden{display:none!important}
 @media(max-width:700px){.learning-row .lesson-choices,.learning-row .lesson-panel.final-quiz-mode .lesson-choices{grid-template-columns:1fr!important}}
+
+.account-header{display:flex;align-items:center;gap:8px;padding-left:10px;border-left:1px solid var(--line)}
+.account-header span{font:9px var(--mono);letter-spacing:.5px;color:#a9bdd2;white-space:nowrap}
+.account-header .reset-button{height:31px}
+@media(max-width:850px){.topbar{height:auto;min-height:70px;flex-wrap:wrap;padding:12px 0;gap:10px}.top-actions{flex-wrap:wrap;justify-content:flex-end}.account-header{padding-left:0;border-left:0}}
