@@ -24,7 +24,7 @@ const quests=[
 {id:"trades",title:"Build trading experience",desc:"Complete three or more buy and sell orders.",done:()=>history.length>=3},
 {id:"twoDays",title:"Trade across two sessions",desc:"Advance to Day 2 and continue trading.",done:()=>day>=2}
 ];
-let companies=[],cash=10000,initialCash=10000,holdings={},history=[],journal=[],day=1,tick=0,marketOpen=true,side="buy",selected="AAPL",interval="1s",chartType="line",lessonIndex=0,lessonPhase="study",lessonVisits=new Set(),lessonAnswers={},lessonQuestions={},finalQuiz=[],finalQuizIndex=0,finalQuizAnswer=null,finalQuizResults=[],finalQuizComplete=false,stats={},timer=null,toastTimer=null,dayStartValue=10000,dayStartCash=10000,dayStartHistory=0,firstSector="",pausedForFeedback=false,challengeIndex=0,challengeDone=new Set(),patternAnswer=null,patternData=[],patternLabel="",playerUsername="",localProfiles={};
+let companies=[],cash=10000,initialCash=10000,holdings={},history=[],journal=[],day=1,tick=0,marketOpen=true,side="buy",selected="AAPL",interval="1s",chartType="line",lessonIndex=0,lessonPhase="study",lessonVisits=new Set(),lessonAnswers={},lessonQuestions={},finalQuiz=[],finalQuizIndex=0,finalQuizAnswer=null,finalQuizResults=[],finalQuizComplete=false,stats={},timer=null,toastTimer=null,dayStartValue=10000,dayStartCash=10000,dayStartHistory=0,firstSector="",pausedForFeedback=false,challengeIndex=0,challengeDone=new Set(),patternAnswer=null,patternData=[],patternLabel="",playerUsername="",localProfiles={},keepSavedLeaderboardValue=false;
 const LOCAL_PROFILES_KEY="marketsim_local_players_v3", LAST_USERNAME_KEY="marketsim_last_username_v3";const DAY_SECONDS=23400;
 function freshStats(){return {inspectViewed:false,intervalViewed:false,intervalLongViewed:false,sectorViewed:false,sizedBuy:false,candlesViewed:false,boughtWithUptrend:false,partialSale:false,profitableSale:false}}
 function normalNoise(){
@@ -226,7 +226,7 @@ function updateRisk(){let c=company(selected),qty=Math.max(0,Math.floor(Number($
 function renderLeaderboard(){
  const players=Object.values(localProfiles).map(profile=>({
   name:profile.username,
-  value:profile.username.toLowerCase()===playerUsername.toLowerCase()?portfolio():(Number(profile.portfolioValue)||10000),
+  value:Number(profile.portfolioValue??10000),
   mine:profile.username.toLowerCase()===playerUsername.toLowerCase()
  }));
  players.sort((a,b)=>b.value-a.value);
@@ -239,13 +239,14 @@ function readLocalProfiles(){
 function savePlayerProgress(){
  if(!playerUsername||!companies.length)return;
  const key=playerUsername.toLowerCase();
+ const currentPortfolioSnapshot=keepSavedLeaderboardValue&&localProfiles[key]&&localProfiles[key].portfolioValue!==undefined?Number(localProfiles[key].portfolioValue):portfolio();
  localProfiles[key]={
   username:playerUsername,cash:Number(cash),holdings:JSON.parse(JSON.stringify(holdings)),
   history:history.slice(0,150),journal:journal.slice(0,150),stats:{...stats},firstSector,
   lessonIndex,lessonPhase,lessonVisits:[...lessonVisits],lessonAnswers:{...lessonAnswers},
   lessonQuestions:JSON.parse(JSON.stringify(lessonQuestions)),finalQuiz:JSON.parse(JSON.stringify(finalQuiz)),
   finalQuizIndex,finalQuizAnswer,finalQuizResults:[...finalQuizResults],finalQuizComplete,
-  selected,portfolioValue:portfolio(),updatedAt:Date.now()
+  selected,portfolioValue:currentPortfolioSnapshot,updatedAt:Date.now()
  };
  try{localStorage.setItem(LOCAL_PROFILES_KEY,JSON.stringify(localProfiles));localStorage.setItem(LAST_USERNAME_KEY,playerUsername)}
  catch(error){showToast("Browser storage is unavailable. Your latest progress may not be saved.")}
@@ -269,6 +270,7 @@ function loadLocalPlayer(event){
  }
  localProfiles=readLocalProfiles();
  const saved=localProfiles[key];
+ keepSavedLeaderboardValue=Boolean(saved);
  playerUsername=saved?.username||username;
  if(saved){
   cash=Number(saved.cash)||0;holdings=saved.holdings||{};history=saved.history||[];journal=saved.journal||[];
@@ -306,7 +308,7 @@ c.dayHigh=Math.max(c.dayHigh,c.price);c.dayLow=Math.min(c.dayLow,c.price);
 c.history.push(c.price);if(c.history.length>1200)c.history.shift();
 c.candles.push({open:priceBeforeImpact,high:Math.max(priceBeforeImpact,c.price),low:Math.min(priceBeforeImpact,c.price),close:c.price,second:(day-1)*DAY_SECONDS+tick,volume:Math.max(1000,qty*100)});
 if(c.candles.length>30000)c.candles.shift();
-let reason=$("tradeReason").value.trim()||"No reason recorded.";let rec={side,ticker:selected,shares:qty,total,price:executionPrice,reason,time:clockTime(),dayLabel:"DAY "+day,day:day,absoluteSecond:(day-1)*DAY_SECONDS+tick,realized:realized,costBasis:costBasis,averageCost:averageCostBefore,exposure:exposure,trend:trend,rangePosition:rangePosition,priorLow:priorLow,priorHigh:priorHigh};history.unshift(rec);journal.unshift({side,ticker:selected,shares:qty,price:c.price,total,reason,time:rec.time,day:day,realized,costBasis});$("tradeReason").value="";renderAll();savePlayerProgress();pausedForFeedback=true;if(timer)clearInterval(timer);showTradeFeedback(rec,{trend:trend,priorLow:priorLow,priorHigh:priorHigh,rangePosition:rangePosition,exposure:exposure,realized:realized,costBasis:costBasis,averageCostBefore:averageCostBefore,beforeShares:beforeShares,volatility:volatility});}
+let reason=$("tradeReason").value.trim()||"No reason recorded.";let rec={side,ticker:selected,shares:qty,total,price:executionPrice,reason,time:clockTime(),dayLabel:"DAY "+day,day:day,absoluteSecond:(day-1)*DAY_SECONDS+tick,realized:realized,costBasis:costBasis,averageCost:averageCostBefore,exposure:exposure,trend:trend,rangePosition:rangePosition,priorLow:priorLow,priorHigh:priorHigh};history.unshift(rec);journal.unshift({side,ticker:selected,shares:qty,price:c.price,total,reason,time:rec.time,day:day,realized,costBasis});$("tradeReason").value="";keepSavedLeaderboardValue=false;renderAll();savePlayerProgress();pausedForFeedback=true;if(timer)clearInterval(timer);showTradeFeedback(rec,{trend:trend,priorLow:priorLow,priorHigh:priorHigh,rangePosition:rangePosition,exposure:exposure,realized:realized,costBasis:costBasis,averageCostBefore:averageCostBefore,beforeShares:beforeShares,volatility:volatility});}
 
 function showTradeFeedback(t,m){let buy=t.side==="buy",sections=[],timing="",pattern="",sizing="",outcome="",next="",rangeRisk="";
 if(buy){if(m.rangePosition>0.8)timing="Late-entry risk. Your buy is in the top 20% of the last 120 simulated seconds, near the recent high of "+money(m.priorHigh)+". You may be buying after much of this short move has already happened. A more patient setup is a pullback that holds above support, or a breakout that stays above resistance after the first move.";
@@ -355,11 +357,11 @@ function marketTick(){
   if(c.candles.length>30000)c.candles.shift();
  });
  renderMetrics();renderStocks();renderSelected();renderHoldings();
- if(tick%5===0){savePlayerProgress();renderLeaderboard();}
+ if(tick%5===0){keepSavedLeaderboardValue=false;savePlayerProgress();renderLeaderboard();}
  if(tick>=DAY_SECONDS)closeDay();
 }
 function closeDay(){if(!marketOpen)return;marketOpen=false;if(timer)clearInterval(timer);companies.forEach(c=>c.dayBars.push({day:day,open:c.dayOpen,high:c.dayHigh,low:c.dayLow,close:c.price}));renderMetrics();updateOrder();let end=portfolio(),change=end-dayStartValue,dayTrades=history.length-dayStartHistory,winners=companies.filter(c=>c.price>c.dayStart).length,losers=companies.length-winners;$("dailyTitle").textContent="Day "+day+" market report";$("dailyStats").innerHTML=[["PORTFOLIO VALUE",money(end)],["DAILY CHANGE",(change>=0?"+":"")+money(change)],["DAILY RETURN",pct(change/Math.max(1,dayStartValue)*100)],["TRADES PLACED",String(dayTrades)],["CASH REMAINING",money(cash)],["SHARES HELD",String(Object.values(holdings).reduce((s,h)=>s+h.shares,0))]].map(x=>'<div class="daily-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join("");$("dailyText").textContent=winners+" of "+companies.length+" fictional stocks finished higher and "+losers+" finished lower. Your holdings and cash remain unchanged when you advance to the next day.";$("dailyModal").classList.remove("hidden");renderQuests()}
-function nextDay(){day++;tick=0;marketOpen=true;companies.forEach(c=>{c.dayStart=c.price;c.dayOpen=c.price;c.dayHigh=c.price;c.dayLow=c.price});dayStartValue=portfolio();dayStartCash=cash;dayStartHistory=history.length;$("dailyModal").classList.add("hidden");$("quantity").value=5;renderAll();timer=setInterval(marketTick,1000);savePlayerProgress();showToast("Day "+day+" started. Your cash and shares carried over.");}
+function nextDay(){keepSavedLeaderboardValue=false;day++;tick=0;marketOpen=true;companies.forEach(c=>{c.dayStart=c.price;c.dayOpen=c.price;c.dayHigh=c.price;c.dayLow=c.price});dayStartValue=portfolio();dayStartCash=cash;dayStartHistory=history.length;$("dailyModal").classList.add("hidden");$("quantity").value=5;renderAll();timer=setInterval(marketTick,1000);savePlayerProgress();showToast("Day "+day+" started. Your cash and shares carried over.");}
 function showToast(s){let el=$("toast");el.textContent=s;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3000)}
 function openHelp(){$("helpModal").classList.remove("hidden")}
 document.addEventListener("click",e=>{
