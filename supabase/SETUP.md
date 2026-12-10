@@ -20,6 +20,10 @@ The current site is a static GitHub Pages app. This database is the server-side 
 - A server-side market function scheduled once per second. It continues to run without an open browser and rolls into the next 6.5-hour simulated session automatically.
 - Realtime publication for stock prices and the shared market clock.
 
+## Provider terms and project ownership
+
+Supabase describes its platform as primarily for business and professional use, rather than personal, family, or household use. Check that the intended project use fits the current terms before creating a project. A parent, guardian, school, or organization should manage any project account and billing where required. Do not share service-role keys or database passwords.
+
 ## Important account limitation
 
 With username-only registration, the browser's anonymous session is the identity. It survives refreshes and reopening the same browser while its site data remains intact. Clearing browser data or changing devices loses that anonymous identity. A username alone cannot prove that someone is the original owner, so this setup does not provide account recovery or protection against someone trying to claim a familiar username elsewhere.
