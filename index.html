@@ -108,18 +108,26 @@
 <div class="modal-backdrop hidden" id="helpModal"><section class="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="modal-top"><span class="eyebrow">QUICK GUIDE</span><button class="close-button" id="closeHelp">×</button></div><h2 id="helpTitle">How MarketSim works</h2><p>You start with $10,000. Your username, cash, shares, trade history, and lesson progress save in this browser only. Each local trading day runs from 9:30:00 AM to 4:00:00 PM. The clock advances one second per real second. The market refreshes when you reopen the site.</p><div class="help-steps"><div><b>01</b><span><strong>Read the chart</strong>Use line or candlestick view. Look for higher highs, lower lows, support, resistance, and breakouts. Each company has its own volatility.</span></div><div><b>02</b><span><strong>Plan your size</strong>Check the 5% practice example and estimated order value before choosing how many shares to buy.</span></div><div><b>03</b><span><strong>Learn from each trade</strong>A trade review pauses local practice until you close it. The local market resumes after you close the review.</span></div><div><b>04</b><span><strong>Finish the day</strong>Local practice closes at 4:00 and lets you advance manually. Local practice only advances while this browser is open.</span></div></div><button class="execute-button" id="gotIt">Got it</button></section></div>
 <div hidden><span id="tradeCount"></span><div id="tradeHistory"></div><div id="profitabilityContent"></div><span id="journalCount"></span><div id="journalList"></div><div id="riskPanelResult"></div><div id="riskEstimate"></div><input id="riskStop"><textarea id="tradeReason"></textarea></div><div class="modal-backdrop" id="accountModal">
   <section class="help-modal account-modal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
-    <div class="eyebrow">LOCAL PLAYER PROFILE</div>
-    <h2 id="accountTitle">Choose your username</h2>
-    <p id="accountDescription">Enter a username to start or load your saved player profile.</p>
+    <div class="eyebrow">MARKETSIM ONLINE ACCOUNT</div>
+    <h2 id="accountTitle">Create your account</h2>
+    <p id="accountDescription">Use a verified email account to save your portfolio and compete on the shared leaderboard.</p>
     <form id="accountForm" class="account-form">
+      <label class="field-label" for="accountEmail">EMAIL</label>
+      <input id="accountEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+      <label class="field-label" for="accountPassword">PASSWORD</label>
+      <input id="accountPassword" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters">
       <label class="field-label" for="accountUsername">USERNAME</label>
       <input id="accountUsername" name="username" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" required placeholder="3 to 16 letters, numbers, or underscores">
-      <button type="submit" class="execute-button" id="joinMarketBtn">Start or continue</button>
+      <button type="submit" class="execute-button" id="joinMarketBtn">Create account</button>
+      <button type="button" class="subtle-button" id="signInBtn">Already have an account? Sign in</button>
+      <button type="button" class="subtle-button hidden" id="finishProfileBtn">Finish player setup</button>
     </form>
-    <p id="accountStatus" class="account-status" role="status">Your cash, shares, trade history, and lessons save in this browser. Stock prices and charts restart when you reopen MarketSim.</p>
-    <p class="help-note">This is a local browser profile, not a protected online account. Anyone using this browser who enters the same username can open that saved profile. Your leaderboard is only visible on this browser.</p>
+    <p id="accountStatus" class="account-status" role="status">Your account, cash, shares, trades, and leaderboard entry will be stored online. Your learning progress stays saved in this browser.</p>
+    <p class="help-note">Your username must be unique across MarketSim. A verified email helps protect account access, but it cannot prove that one person has only one email account. Never reuse a password from another site.</p>
   </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+<script src="./backend-config.js"></script>
 <script src="./app.js"></script>
 </body></html>
