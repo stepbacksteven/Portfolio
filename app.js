@@ -49,7 +49,7 @@ const quests=[
 {id:"twoDays",title:"Trade across two sessions",desc:"Advance to Day 2 and continue trading.",done:()=>day>=2}
 ];
 let companies=[],cash=10000,initialCash=10000,holdings={},history=[],journal=[],day=1,tick=0,marketOpen=true,side="buy",selected="AAPL",interval="1s",chartType="line",lessonIndex=0,lessonPhase="study",lessonVisits=new Set(),lessonAnswers={},lessonQuestions={},finalQuiz=[],finalQuizIndex=0,finalQuizAnswer=null,finalQuizResults=[],finalQuizComplete=false,stats={},timer=null,toastTimer=null,dayStartValue=10000,dayStartCash=10000,dayStartHistory=0,firstSector="",pausedForFeedback=false,challengeIndex=0,challengeDone=new Set(),patternAnswer=null,patternData=[],patternLabel="",playerUsername="",localProfiles={},keepSavedLeaderboardValue=false;
-const LOCAL_PROFILES_KEY="marketsim_local_players_v3", LAST_USERNAME_KEY="marketsim_last_username_v3";const DAY_SECONDS=23400;
+const LOCAL_PROFILES_KEY="marketsim_local_players_v3", LAST_USERNAME_KEY="marketsim_last_username_v3", LOCKED_ACCOUNT_KEY="marketsim_locked_username_v4";const DAY_SECONDS=23400;
 function freshStats(){return {inspectViewed:false,intervalViewed:false,intervalLongViewed:false,sectorViewed:false,sizedBuy:false,candlesViewed:false,boughtWithUptrend:false,partialSale:false,profitableSale:false}}
 function normalNoise(){
  let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();
@@ -111,7 +111,26 @@ function formatMarketCap(billions){return billions>=1000?"$"+(billions/1000).toF
 function logoUrl(c){return "https://cdn.simpleicons.org/"+c.logoSlug;}
 function logoFallback(c){return "https://www.google.com/s2/favicons?domain="+encodeURIComponent(c.domain)+"&sz=64";}
 function companyLogo(c,className){return '<img class="'+className+'" src="'+logoUrl(c)+'" data-fallback="'+logoFallback(c)+'" alt="'+escapeText(c.name)+' logo" onerror="this.onerror=null;this.src=this.dataset.fallback">';}
-function renderStocks(){let q=$("stockSearch").value.toLowerCase(),rows=companies.filter(c=>(!c.hidden||(holdings[c.ticker]?.shares||0)>0)&&(c.name+" "+c.ticker+" "+c.sector).toLowerCase().includes(q));$("stockRows").innerHTML=rows.map(c=>{let ch=dayMove(c);return '<tr data-stock="'+c.ticker+'" class="'+(selected===c.ticker?"selected-row":"")+'"><td><div class="company-cell">'+companyLogo(c,"company-logo")+'<span class="company-meta">'+c.name+'<small>'+c.ticker+' · '+c.sector+'</small></span></div></td><td>'+money(c.price)+'</td><td class="'+(ch>=0?"positive":"negative")+'">'+pct(ch)+'</td><td>'+formatMarketCap(c.cap)+'</td><td><button class="row-action" data-buy="'+c.ticker+'">Trade</button></td></tr>'}).join("")||'<tr><td colspan="5" class="search-empty">No companies match your search.</td></tr>'}
+function renderStocks(){
+ const q=$("stockSearch").value.toLowerCase();
+ const rows=companies.filter(c=>(!c.hidden||(holdings[c.ticker]?.shares||0)>0)&&(c.name+" "+c.ticker+" "+c.sector).toLowerCase().includes(q));
+ const body=$("stockRows"),signature=rows.map(c=>c.ticker).join("|");
+ if(body.dataset.signature!==signature){
+  body.dataset.signature=signature;
+  body.innerHTML=rows.map(c=>{let ch=dayMove(c);return '<tr data-stock="'+c.ticker+'" class="'+(selected===c.ticker?"selected-row":"")+'"><td><div class="company-cell">'+companyLogo(c,"company-logo")+'<span class="company-meta">'+c.name+'<small>'+c.ticker+' · '+c.sector+'</small></span></div></td><td>'+money(c.price)+'</td><td class="'+(ch>=0?"positive":"negative")+'">'+pct(ch)+'</td><td>'+formatMarketCap(c.cap)+'</td><td><button class="row-action" data-buy="'+c.ticker+'">Trade</button></td></tr>'}).join("")||'<tr><td colspan="5" class="search-empty">No companies match your search.</td></tr>';
+  return;
+ }
+ rows.forEach(c=>{
+  const row=body.querySelector('tr[data-stock="'+c.ticker+'"]');
+  if(!row)return;
+  const ch=dayMove(c),cells=row.children;
+  row.className=selected===c.ticker?"selected-row":"";
+  cells[1].textContent=money(c.price);
+  cells[2].textContent=pct(ch);
+  cells[2].className=ch>=0?"positive":"negative";
+  cells[3].textContent=formatMarketCap(c.cap);
+ });
+}
 function intervalSeconds(){return interval==="1s"?1:interval==="1m"?60:interval==="5m"?300:interval==="1d"?DAY_SECONDS:DAY_SECONDS*20}
 function buildBars(c){if(interval==="1d")return (marketOpen?[...c.dayBars,{key:day,open:c.dayOpen,high:c.dayHigh,low:c.dayLow,close:c.price,day:day}]:c.dayBars).slice(-100);if(interval==="1mo"){let days=marketOpen?[...c.dayBars,{key:day,open:c.dayOpen,high:c.dayHigh,low:c.dayLow,close:c.price,day:day}]:c.dayBars,map=new Map();days.forEach(v=>{let key=Math.floor((v.day-1)/20),bar=map.get(key);if(!bar)map.set(key,{key,open:v.open,high:v.high,low:v.low,close:v.close,day:v.day});else{bar.high=Math.max(bar.high,v.high);bar.low=Math.min(bar.low,v.low);bar.close=v.close;bar.day=v.day}});return [...map.values()].slice(-100)}let size=intervalSeconds(),limit=size*100,source=c.candles.slice(-limit),map=new Map();source.forEach(v=>{let key=Math.floor((v.second-1)/size),bar=map.get(key);if(!bar)map.set(key,{key,open:v.open,high:v.high,low:v.low,close:v.close,second:v.second});else{bar.high=Math.max(bar.high,v.high);bar.low=Math.min(bar.low,v.low);bar.close=v.close;bar.second=v.second}});return [...map.values()].slice(-100)}
 function renderChart(){let c=company(selected),canvas=$("priceChart"),ctx=canvas.getContext("2d"),w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);let bars=buildBars(c);if(!bars.length)bars=[{key:0,open:c.price,high:c.price,low:c.price,close:c.price,second:tick}];let prices=bars.flatMap(v=>[v.high,v.low]),lo=Math.min(...prices),hi=Math.max(...prices),pad=(hi-lo)*.16||c.price*.01;lo-=pad;hi+=pad;let left=58,right=12,top=12,bottom=25,cw=w-left-right,ch=h-top-bottom,step=cw/bars.length,x=i=>left+(i+.5)*step,y=v=>top+(hi-v)/(hi-lo)*ch;ctx.font='9px "DM Mono"';ctx.fillStyle="#718197";ctx.strokeStyle="#263447";for(let i=0;i<4;i++){let yy=top+i*ch/3;ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();ctx.fillText(money(hi-(hi-lo)*i/3),2,yy+3)}
@@ -119,7 +138,7 @@ if(chartType==="candles"){let bw=Math.max(2,Math.min(10,step*.62));bars.forEach(
 let size=intervalSeconds(),firstKey=bars[0].key;history.filter(t=>t.ticker===selected).forEach(t=>{let key=interval==="1d"?t.day:interval==="1mo"?Math.floor((t.day-1)/20):Math.floor((t.absoluteSecond-1)/size),idx=key-firstKey;if(idx<0||idx>=bars.length)return;let xx=x(idx),yy=y(t.price),buy=t.side==="buy";ctx.fillStyle=buy?"#65a9ff":"#f3bd63";ctx.strokeStyle="#0b1018";ctx.lineWidth=2;ctx.beginPath();ctx.arc(xx,yy,5,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=buy?"#9bc8ff":"#f3d18e";ctx.font='9px "DM Mono"';ctx.fillText(buy?"B":"S",xx+6,yy-7)});
 let labels=[bars[0],bars[Math.floor((bars.length-1)/2)],bars[bars.length-1]];ctx.fillStyle="#718197";ctx.font='9px "DM Mono"';labels.forEach((v,i)=>{let rawSecond=v.second===undefined?1:v.second,sec=(rawSecond<0?DAY_SECONDS+rawSecond:((rawSecond-1)%DAY_SECONDS))+9*3600+30*60,hh=String(Math.floor(sec/3600)).padStart(2,"0"),mm=String(Math.floor(sec%3600/60)).padStart(2,"0"),ss=String(sec%60).padStart(2,"0");let text=interval==="1s"?hh+":"+mm+":"+ss:interval==="1m"||interval==="5m"?hh+":"+mm+":"+ss:interval==="1d"?"DAY "+(v.day<1?Math.abs(v.day)+" AGO":v.day):"MONTH "+(Math.floor((v.day-1)/20)+1);ctx.fillText(text,i===0?left:i===1?left+cw/2-10:w-right-35,h-6)});
 $("chartLow").textContent="LOW "+money(lo+pad);$("chartHigh").textContent="HIGH "+money(hi-pad);$("chartVolume").textContent=interval.toUpperCase()+" · "+bars.length+" BARS";$("chartLabel").textContent=c.ticker+" · "+(chartType==="candles"?"CANDLESTICKS":"LINE")+" · "+interval.toUpperCase();$("chartTooltip").style.display="none"}
-function renderSelected(){let c=company(selected),d=c.price-c.dayStart,ch=dayMove(c);$("selectedLogo").src=logoUrl(c);$("selectedLogo").dataset.fallback=logoFallback(c);$("selectedLogo").onerror=function(){this.onerror=null;this.src=this.dataset.fallback};$("selectedLogo").alt=c.name+" logo";$("selectedName").textContent=c.name;$("selectedTicker").textContent=c.ticker;$("selectedSector").textContent=c.sector;$("selectedPrice").textContent=money(c.price);$("selectedChange").textContent=(d>=0?"+":"")+money(d)+" ("+pct(ch)+")";$("selectedChange").className="price-change "+(d>=0?"positive":"negative");$("tradeTitle").textContent="Trade "+c.ticker;$("orderPrice").textContent=money(c.price);$("buyingPower").textContent=money(side==="buy"?cash:(holdings[c.ticker]?.shares||0));$("executeTrade").textContent=(side==="buy"?"Buy ":"Sell ")+c.ticker;$("executeTrade").className="execute-button "+(side==="sell"?"sell-mode":"");updateOrder();renderChart();renderSizing();updateRisk()}
+function renderSelected(){let c=company(selected),d=c.price-c.dayStart,ch=dayMove(c);const selectedLogo=$("selectedLogo");if(selectedLogo.dataset.ticker!==c.ticker){selectedLogo.dataset.ticker=c.ticker;selectedLogo.dataset.fallback=logoFallback(c);selectedLogo.alt=c.name+" logo";selectedLogo.onerror=function(){this.onerror=null;this.src=this.dataset.fallback};selectedLogo.src=logoUrl(c);}$("selectedName").textContent=c.name;$("selectedTicker").textContent=c.ticker;$("selectedSector").textContent=c.sector;$("selectedPrice").textContent=money(c.price);$("selectedChange").textContent=(d>=0?"+":"")+money(d)+" ("+pct(ch)+")";$("selectedChange").className="price-change "+(d>=0?"positive":"negative");$("tradeTitle").textContent="Trade "+c.ticker;$("orderPrice").textContent=money(c.price);$("buyingPower").textContent=money(side==="buy"?cash:(holdings[c.ticker]?.shares||0));$("executeTrade").textContent=(side==="buy"?"Buy ":"Sell ")+c.ticker;$("executeTrade").className="execute-button "+(side==="sell"?"sell-mode":"");updateOrder();renderChart();renderSizing();updateRisk()}
 function updateOrder(){let qty=Math.max(0,Math.floor(Number($("quantity").value)||0)),c=company(selected);$("orderTotal").textContent=money(qty*c.price);$("executeTrade").disabled=!marketOpen||qty<1||(side==="buy"?qty*c.price>cash+.0001:qty>(holdings[selected]?.shares||0));$("executeTrade").style.opacity=$("executeTrade").disabled?".45":"1"}
 function renderSizing(){let c=company(selected),qty=Math.max(0,Math.floor(Number($("quantity").value)||0)),cap=portfolio()*.05,shares=Math.floor(cap/c.price);$("sizeGuide").textContent="5% practice example: up to "+shares+" shares ("+money(shares*c.price)+"). Your order is "+pct(qty*c.price/Math.max(1,portfolio())*100)+" of portfolio value."}
 function renderHoldings(){$("holdingsList").innerHTML=Object.keys(holdings).length?Object.entries(holdings).map(([t,h])=>{let c=company(t),v=holdingValue(t),pl=v-h.shares*h.cost;return '<div class="holding-row"><div class="holding-left"><div class="holding-company">'+companyLogo(c,"holding-logo")+'<strong>'+c.name+'</strong></div><small>'+h.shares+' shares · avg '+money(h.cost)+'</small></div><div class="holding-right"><strong>'+money(v)+'</strong><span class="'+(pl>=0?"positive":"negative")+'">'+(pl>=0?"+":"")+money(pl)+'</span></div></div>'}).join(""):'<div class="empty-state">Your positions will appear here after your first trade.</div>'}
@@ -269,38 +288,24 @@ function savePlayerProgress(){
  if(!playerUsername||!companies.length)return;
  const key=playerUsername.toLowerCase();
  const currentPortfolioSnapshot=keepSavedLeaderboardValue&&localProfiles[key]&&localProfiles[key].portfolioValue!==undefined?Number(localProfiles[key].portfolioValue):portfolio();
- localProfiles[key]={
+ localProfiles={[key]:{
   username:playerUsername,cash:Number(cash),holdings:JSON.parse(JSON.stringify(holdings)),
   history:history.slice(0,150),journal:journal.slice(0,150),stats:{...stats},firstSector,
   lessonIndex,lessonPhase,lessonVisits:[...lessonVisits],lessonAnswers:{...lessonAnswers},
   lessonQuestions:JSON.parse(JSON.stringify(lessonQuestions)),finalQuiz:JSON.parse(JSON.stringify(finalQuiz)),
   finalQuizIndex,finalQuizAnswer,finalQuizResults:[...finalQuizResults],finalQuizComplete,
   selected,portfolioValue:currentPortfolioSnapshot,updatedAt:Date.now()
- };
- try{localStorage.setItem(LOCAL_PROFILES_KEY,JSON.stringify(localProfiles));localStorage.setItem(LAST_USERNAME_KEY,playerUsername)}
- catch(error){showToast("Browser storage is unavailable. Your latest progress may not be saved.")}
+ }};
+ try{
+  localStorage.setItem(LOCAL_PROFILES_KEY,JSON.stringify(localProfiles));
+  localStorage.setItem(LAST_USERNAME_KEY,playerUsername);
+  localStorage.setItem(LOCKED_ACCOUNT_KEY,playerUsername);
+ }catch(error){showToast("Browser storage is unavailable. Your latest progress may not be saved.")}
 }
-function startLocalPlayer(){
- localProfiles=readLocalProfiles();
- let previous="";try{previous=localStorage.getItem(LAST_USERNAME_KEY)||""}catch(error){}
- $("accountTitle").textContent="Choose your username";
- $("accountDescription").textContent="Enter a username to start or load your saved player profile.";
- $("accountUsername").value=previous;
- $("accountStatus").textContent="Your cash, shares, lessons, and browser leaderboard save on this browser. The market refreshes when you reopen the site.";
- $("accountForm").classList.remove("hidden");$("accountModal").classList.remove("hidden");
- $("accountForm").addEventListener("submit",loadLocalPlayer);
- window.addEventListener("beforeunload",savePlayerProgress);
-}
-function loadLocalPlayer(event){
- event.preventDefault();
- const username=$("accountUsername").value.trim(),key=username.toLowerCase();
- if(!/^[A-Za-z0-9_]{3,16}$/.test(username)){
-  $("accountStatus").textContent="Use 3 to 16 letters, numbers, or underscores.";return;
- }
- localProfiles=readLocalProfiles();
- const saved=localProfiles[key];
- keepSavedLeaderboardValue=Boolean(saved);
+function restorePlayerProfile(username,saved){
+ const key=username.toLowerCase();
  playerUsername=saved?.username||username;
+ keepSavedLeaderboardValue=Boolean(saved);
  if(saved){
   cash=Number(saved.cash)||0;holdings=saved.holdings||{};history=saved.history||[];journal=saved.journal||[];
   stats=saved.stats||freshStats();firstSector=saved.firstSector||"";
@@ -316,9 +321,60 @@ function loadLocalPlayer(event){
   lessonIndex=0;lessonPhase="study";lessonVisits=new Set();lessonAnswers={};lessonQuestions={};
   finalQuiz=[];finalQuizIndex=0;finalQuizAnswer=null;finalQuizResults=[];finalQuizComplete=false;selected="AAPL";
  }
+ localProfiles=saved?{[key]:saved}:{};
+ try{
+  localStorage.setItem(LOCKED_ACCOUNT_KEY,playerUsername);
+  localStorage.setItem(LAST_USERNAME_KEY,playerUsername);
+  localStorage.setItem(LOCAL_PROFILES_KEY,JSON.stringify(localProfiles));
+ }catch(error){}
  $("accountModal").classList.add("hidden");
  initializeMarket();savePlayerProgress();renderLeaderboard();
- showToast(saved?"Welcome back, "+playerUsername+". Your saved progress loaded.":"Player profile created. Your progress will save in this browser.");
+ showToast(saved?"Welcome back, "+playerUsername+".":"Your account is ready.");
+}
+function startLocalPlayer(){
+ localProfiles=readLocalProfiles();
+ let locked="",previous="";
+ try{
+  locked=localStorage.getItem(LOCKED_ACCOUNT_KEY)||"";
+  previous=localStorage.getItem(LAST_USERNAME_KEY)||"";
+ }catch(error){}
+ const preferred=(locked||previous).toLowerCase();
+ let saved=preferred?localProfiles[preferred]:null;
+ if(!saved){
+  const candidates=Object.entries(localProfiles).filter(([,profile])=>profile&&profile.username);
+  candidates.sort((a,b)=>Number(b[1].updatedAt||0)-Number(a[1].updatedAt||0));
+  if(candidates.length)saved=candidates[0][1];
+ }
+ if(saved){
+  restorePlayerProfile(saved.username||locked||previous,saved);
+ }else{
+  $("accountTitle").textContent=locked?"Restore your account":"Choose your username";
+  $("accountDescription").textContent=locked?"This browser is assigned to "+locked+". Enter that username to restore your profile.":"Create your account. This browser can only use one username.";
+  $("accountUsername").value=locked||"";
+  $("accountUsername").readOnly=Boolean(locked);
+  $("accountStatus").textContent=locked?"This username is locked to this browser.":"Your username and progress will stay linked to this browser.";
+  $("accountForm").classList.remove("hidden");$("accountModal").classList.remove("hidden");
+ }
+ $("accountForm").addEventListener("submit",loadLocalPlayer);
+ window.addEventListener("beforeunload",savePlayerProgress);
+}
+function loadLocalPlayer(event){
+ event.preventDefault();
+ const username=$("accountUsername").value.trim(),key=username.toLowerCase();
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(username)){
+  $("accountStatus").textContent="Use 3 to 16 letters, numbers, or underscores.";return;
+ }
+ let locked="";
+ try{locked=localStorage.getItem(LOCKED_ACCOUNT_KEY)||""}catch(error){}
+ if(locked&&username.toLowerCase()!==locked.toLowerCase()){
+  $("accountStatus").textContent="This browser is already locked to "+locked+".";return;
+ }
+ const saved=readLocalProfiles()[key];
+ if(locked&&!saved){
+  $("accountStatus").textContent="The saved profile for "+locked+" is missing. This browser cannot create a different account.";
+  return;
+ }
+ restorePlayerProfile(username,saved||null);
 }
 function renderTools(){renderJournal();updateRisk();renderLeaderboard()}
 
