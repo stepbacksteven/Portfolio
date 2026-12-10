@@ -24,6 +24,66 @@
 <div class="chart-bottom"><span id="chartLow">LOW --</span><span id="chartHigh">HIGH --</span><span id="chartVolume">VOLUME --</span></div>
 </section>
 <section class="panel market-panel"><div class="section-heading"><div><div class="eyebrow">LISTED COMPANIES</div><h2>Market watch</h2></div><div class="search-wrap"><span>⌕</span><input id="stockSearch" placeholder="Find a company..." aria-label="Search companies"></div></div><div class="table-scroll"><table><thead><tr><th>COMPANY</th><th>PRICE</th><th>CHANGE</th><th>MARKET CAP</th><th></th></tr></thead><tbody id="stockRows"></tbody></table></div></section>
+<section class="learning-row">
+<section class="panel lesson-panel" id="learningPanel">
+  <div class="eyebrow">LEARN AS YOU TRADE · CHART SCHOOL</div>
+  <div class="learning-layout">
+    <div class="lesson-study" id="lessonStudy">
+      <h2 id="lessonTitle">Understand price charts and timeframes</h2>
+      <div id="lessonText"></div>
+      <div class="lesson-visual hidden" id="chartBasicsVisual">
+        <div class="lesson-visual-card">
+          <div class="lesson-visual-label">LINE CHART</div>
+          <svg viewBox="0 0 420 150" role="img" aria-label="A line chart with time on the horizontal axis and price on the vertical axis">
+            <g stroke="#2b3a4d" stroke-width="1"><path d="M42 18H404M42 48H404M42 78H404M42 108H404"/></g>
+            <path d="M42 12V120H407" fill="none" stroke="#8290a3" stroke-width="1.5"/>
+            <path d="M48 94 L93 82 L134 89 L177 57 L222 67 L265 40 L307 53 L351 24 L397 34" fill="none" stroke="#38c995" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <g fill="#a9b8c9" font-size="10"><text x="5" y="18">Price</text><text x="375" y="142">Time</text><text x="47" y="134">Earlier</text><text x="350" y="134">Later</text></g>
+          </svg>
+          <p>A line chart connects closing prices. It is useful for seeing the overall direction without showing every price inside each interval.</p>
+        </div>
+        <div class="lesson-visual-card">
+          <div class="lesson-visual-label">CANDLESTICK CHART</div>
+          <svg viewBox="0 0 420 150" role="img" aria-label="Candlestick chart showing candle bodies and wicks">
+            <g stroke="#2b3a4d" stroke-width="1"><path d="M12 22H408M12 55H408M12 88H408M12 121H408"/></g>
+            <g stroke-width="2"><path d="M72 26V120" stroke="#38c995"/><rect x="61" y="57" width="22" height="35" rx="2" fill="#38c995"/><path d="M146 20V112" stroke="#f07878"/><rect x="135" y="45" width="22" height="42" rx="2" fill="#f07878"/><path d="M220 32V125" stroke="#38c995"/><rect x="209" y="54" width="22" height="48" rx="2" fill="#38c995"/><path d="M294 17V105" stroke="#38c995"/><rect x="283" y="40" width="22" height="37" rx="2" fill="#38c995"/><path d="M368 29V119" stroke="#f07878"/><rect x="357" y="53" width="22" height="40" rx="2" fill="#f07878"/></g>
+            <g fill="#a9b8c9" font-size="10"><text x="12" y="142">Each candle represents one selected time interval.</text></g>
+          </svg>
+          <p>Candlesticks show the opening, closing, highest, and lowest prices for each interval.</p>
+        </div>
+      </div>
+      <div class="lesson-visual hidden" id="candleDiagram">
+        <div class="lesson-visual-card candle-anatomy-card">
+          <div class="lesson-visual-label">CANDLE ANATOMY</div>
+          <svg viewBox="0 0 620 220" role="img" aria-label="Bullish candlestick labeled with high, low, open, close, wick, and body">
+            <g stroke="#2b3a4d" stroke-width="1"><path d="M12 34H608M12 78H608M12 122H608M12 166H608"/></g>
+            <path d="M265 24V195" stroke="#38c995" stroke-width="3" stroke-linecap="round"/>
+            <rect x="238" y="74" width="54" height="76" rx="3" fill="#38c995"/>
+            <g stroke="#a9bdd2" stroke-width="1.5" fill="none"><path d="M265 24H180L150 38"/><path d="M265 74H350L380 58"/><path d="M265 150H350L380 136"/><path d="M265 195H180L150 182"/><path d="M292 110H420L450 96"/></g>
+            <g fill="#dce7f4" font-size="13"><text x="88" y="40">High</text><text x="386" y="60">Open</text><text x="386" y="139">Close</text><text x="88" y="187">Low</text><text x="455" y="98">Body</text></g>
+            <g fill="#8290a3" font-size="11"><text x="16" y="213">The thin line is the wick. The rectangle is the body.</text></g>
+          </svg>
+        </div>
+        <div class="lesson-visual-note">This example closes above its opening price, so the candle is bullish for that interval. A bearish candle closes below its opening price.</div>
+      </div>
+    </div>
+    <aside class="lesson-quiz-column" id="lessonQuizColumn">
+      <div class="lesson-controls" id="lessonControls">
+        <span id="lessonProgress"></span>
+        <button id="prevLesson">Previous lesson</button>
+      </div>
+      <div class="lesson-practice" id="lessonPractice">
+        <div class="eyebrow" id="lessonPhaseLabel">LESSON QUIZ</div>
+        <h3 id="lessonQuestion">Read the lesson first</h3>
+        <div class="pattern-chart-wrap hidden" id="lessonPatternWrap"><canvas id="patternChart" aria-label="Random simulated chart pattern"></canvas></div>
+        <div id="lessonChoices" class="lesson-choices"></div>
+        <p id="lessonAnswer" class="lesson-answer" aria-live="polite">Read the explanation, then start the lesson quiz.</p>
+        <button id="nextLesson" class="lesson-next-button">Start lesson quiz</button>
+      </div>
+    </aside>
+  </div>
+</section>
+</section>
 
 </div>
 <aside class="side-column">
@@ -32,7 +92,7 @@
 <section class="panel leaderboard-panel"><div class="section-heading compact"><div><div class="eyebrow">SIMULATED COMPETITION</div><h2>Portfolio leaderboard</h2></div><span class="muted small">LOCAL PRACTICE</span></div><div id="leaderboardList" class="leaderboard-list"></div><p class="tool-footnote">Fictional portfolios refresh each new run. No accounts or real players are connected.</p></section></aside>
 </section
 
-<section class="learning-row"><section class="panel lesson-panel" id="learningPanel"><div class="eyebrow">LEARN AS YOU TRADE · CHART SCHOOL</div><div class="lesson-content"><div class="lesson-study" id="lessonStudy"><h2 id="lessonTitle">Read the chart</h2><div id="lessonText"></div><div class="pattern-chart-wrap hidden" id="lessonPatternWrap"><canvas id="patternChart" aria-label="Random simulated chart pattern"></canvas></div></div><div class="lesson-controls" id="lessonControls"><span id="lessonProgress"></span><div class="lesson-buttons"><button id="prevLesson">Previous lesson</button><button id="nextLesson">Start lesson quiz</button></div></div><div class="lesson-practice hidden" id="lessonPractice"><div class="eyebrow" id="lessonPhaseLabel">LESSON CHECK</div><h3 id="lessonQuestion"></h3><div id="lessonChoices" class="lesson-choices"></div><p id="lessonAnswer" class="lesson-answer" aria-live="polite"></p></div></div></section></section>
+
 <footer><span>MARKETSIM <span class="muted">EDUCATIONAL SIMULATION</span></span><span>All companies, prices, and events are fictional. No real money is involved.</span></footer>
 </div>
 <div class="modal-backdrop hidden" id="tradeFeedbackModal"><section class="review-modal trade-review-modal" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle"><div class="modal-top"><span class="eyebrow">TRADE REVIEW · MARKET PAUSED</span><span class="review-badge" id="feedbackBadge">BUY REVIEW</span></div><h2 id="feedbackTitle">Your trade breakdown</h2><p class="review-intro" id="feedbackSummary"></p><div class="daily-stats" id="feedbackStats"></div><div class="feedback-sections" id="feedbackSections"></div><div class="feedback-example"><div class="eyebrow">PRICE PATTERN AT YOUR TRADE</div><canvas id="feedbackChart" aria-label="Example chart showing the price pattern around your trade"></canvas><p id="feedbackChartCaption"></p></div><div class="review-footer"><span>The market is paused. Close this review to resume.</span><button id="feedbackCloseBtn">Close review and resume</button></div></section></div>
