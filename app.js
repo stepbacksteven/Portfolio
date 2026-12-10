@@ -312,6 +312,7 @@ function showOnlineAccount(message,title="Create your account"){
  $("signInBtn").textContent="Already have an account? Sign in";
  $("signInBtn").classList.remove("hidden");
  $("accountUsername").classList.remove("hidden");
+ $("accountUsername").required=true;
  $("accountUsername").readOnly=false;
 }
 function showFinishProfile(user,message){
@@ -324,6 +325,8 @@ function showFinishProfile(user,message){
  $("accountEmailLabel").classList.add("hidden");
  $("accountPasswordLabel").classList.add("hidden");
  $("accountUsername").value="";
+ $("accountUsername").required=true;
+ $("accountUsername").classList.remove("hidden");
  $("joinMarketBtn").classList.add("hidden");
  $("signInBtn").classList.add("hidden");
  $("finishProfileBtn").classList.remove("hidden");
@@ -343,7 +346,7 @@ async function createOnlineAccount(event){
  if(data.session){
   await finishOnlineLogin(data.user,username);
  }else{
-  $("accountStatus").textContent="Account created. Check your inbox and confirm your email. After you click the confirmation link, MarketSim will sign you in and claim the username you entered. If confirmation does not sign you in automatically, return here and choose Sign in."; accountMode="signin";$("accountTitle").textContent="Check your email";$("joinMarketBtn").textContent="Sign in";$("signInBtn").textContent="Create a different account";$("accountPassword").value="";
+  $("accountStatus").textContent="Account created. Check your inbox and confirm your email. After you click the confirmation link, MarketSim will sign you in and claim the username you entered. If confirmation does not sign you in automatically, return here and choose Sign in."; accountMode="signin";$("accountTitle").textContent="Check your email";$("joinMarketBtn").textContent="Sign in";$("signInBtn").textContent="Create a different account";$("accountUsername").classList.add("hidden");$("accountUsername").required=false;$("accountPassword").value="";
  }
 }
 async function signInOnline(){
@@ -359,6 +362,8 @@ async function signInOnline(){
 function toggleAccountMode(){
  accountMode=accountMode==="signup"?"signin":"signup";
  $("accountTitle").textContent=accountMode==="signin"?"Sign in to MarketSim":"Create your account";
+ $("accountUsername").classList.toggle("hidden",accountMode==="signin");
+ $("accountUsername").required=accountMode==="signup";
  $("accountDescription").textContent=accountMode==="signin"?"Use the email and password you registered with.":"Use a verified email account to save your portfolio and compete on the shared leaderboard.";
  $("joinMarketBtn").textContent=accountMode==="signin"?"Sign in":"Create account";
  $("signInBtn").textContent=accountMode==="signin"?"Need an account? Sign up":"Already have an account? Sign in";
