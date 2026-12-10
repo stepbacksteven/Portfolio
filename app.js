@@ -54,7 +54,7 @@ const backendConfig=window.MARKETSIM_BACKEND_CONFIG||{};
 const supabaseClient=window.supabase?.createClient&&backendConfig.supabaseUrl&&backendConfig.publishableKey
  ? window.supabase.createClient(backendConfig.supabaseUrl,backendConfig.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})
  : null;
-let onlineMode=false,currentAuthUser=null,marketChannel=null,onlineRefreshTimer=null,leaderboardCache=[],pendingOnlineUser=null;
+let onlineMode=false,currentAuthUser=null,marketChannel=null,onlineRefreshTimer=null,leaderboardCache=[],pendingOnlineUser=null,accountMode="signup";
 function freshStats(){return {inspectViewed:false,intervalViewed:false,intervalLongViewed:false,sectorViewed:false,sizedBuy:false,candlesViewed:false,boughtWithUptrend:false,partialSale:false,profitableSale:false}}
 function normalNoise(){
  let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();
@@ -297,6 +297,7 @@ function easternClock(){
  return new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(new Date());
 }
 function showOnlineAccount(message,title="Create your account"){
+ accountMode="signup";
  $("accountTitle").textContent=title;
  $("accountDescription").textContent="Create an account or sign in to load your MarketSim portfolio.";
  $("accountStatus").textContent=message;
@@ -307,7 +308,11 @@ function showOnlineAccount(message,title="Create your account"){
  $("accountPasswordLabel").classList.remove("hidden");
  $("finishProfileBtn").classList.add("hidden");
  $("joinMarketBtn").classList.remove("hidden");
+ $("joinMarketBtn").textContent="Create account";
+ $("signInBtn").textContent="Already have an account? Sign in";
  $("signInBtn").classList.remove("hidden");
+ $("accountUsername").classList.remove("hidden");
+ $("accountUsername").readOnly=false;
 }
 function showFinishProfile(user,message){
  pendingOnlineUser=user;
@@ -327,17 +332,18 @@ function showFinishProfile(user,message){
 async function createOnlineAccount(event){
  event.preventDefault();
  if(!supabaseClient)return;
+ if(accountMode==="signin"){await signInOnline();return;}
  const email=$("accountEmail").value.trim(),password=$("accountPassword").value,username=$("accountUsername").value.trim();
  if(!/^[A-Za-z0-9_]{3,16}$/.test(username)){ $("accountStatus").textContent="Use 3 to 16 letters, numbers, or underscores.";return; }
  if(password.length<8){ $("accountStatus").textContent="Use a password with at least 8 characters.";return; }
  $("joinMarketBtn").disabled=true;
- const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
+ const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{marketsim_username:username}}});
  $("joinMarketBtn").disabled=false;
  if(error){$("accountStatus").textContent=error.message;return;}
  if(data.session){
   await finishOnlineLogin(data.user,username);
  }else{
-  $("accountStatus").textContent="Account created. Check your email and confirm your address. Then return to MarketSim and use Sign in with the same email and password. Your username will be claimed when you finish setup.";
+  $("accountStatus").textContent="Account created. Check your inbox and confirm your email. After you click the confirmation link, MarketSim will sign you in and claim the username you entered. If confirmation does not sign you in automatically, return here and choose Sign in."; accountMode="signin";$("accountTitle").textContent="Check your email";$("joinMarketBtn").textContent="Sign in";$("signInBtn").textContent="Create a different account";$("accountPassword").value="";
  }
 }
 async function signInOnline(){
@@ -348,7 +354,16 @@ async function signInOnline(){
  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
  $("signInBtn").disabled=false;
  if(error){$("accountStatus").textContent=error.message;return;}
- await finishOnlineLogin(data.user,$("accountUsername").value.trim());
+ await finishOnlineLogin(data.user,$("accountUsername").value.trim()||data.user.user_metadata?.marketsim_username||"");
+}
+function toggleAccountMode(){
+ accountMode=accountMode==="signup"?"signin":"signup";
+ $("accountTitle").textContent=accountMode==="signin"?"Sign in to MarketSim":"Create your account";
+ $("accountDescription").textContent=accountMode==="signin"?"Use the email and password you registered with.":"Use a verified email account to save your portfolio and compete on the shared leaderboard.";
+ $("joinMarketBtn").textContent=accountMode==="signin"?"Sign in":"Create account";
+ $("signInBtn").textContent=accountMode==="signin"?"Need an account? Sign up":"Already have an account? Sign in";
+ $("accountStatus").textContent=accountMode==="signin"?"Your account will stay signed in on this browser.":"Choose a unique username and verify your email to activate your account.";
+ $("accountPassword").setAttribute("autocomplete",accountMode==="signin"?"current-password":"new-password");
 }
 async function finishPendingProfile(){
  if(!pendingOnlineUser)return;
@@ -361,6 +376,7 @@ async function finishOnlineLogin(user,requestedUsername){
  let {data:profile,error:profileError}=await supabaseClient.from("player_profiles").select("*").eq("user_id",user.id).maybeSingle();
  if(profileError){showOnlineAccount("Could not load your player profile: "+profileError.message,"Account setup");return;}
  if(!profile){
+  requestedUsername=requestedUsername||user.user_metadata?.marketsim_username||"";
   if(!requestedUsername){showFinishProfile(user);return;}
   const {data:registered,error:registerError}=await supabaseClient.rpc("register_player",{p_username:requestedUsername});
   if(registerError){showFinishProfile(user,registerError.message);return;}
@@ -503,6 +519,8 @@ async function startOnlinePlayer(){
   const {data:profile,error:profileError}=await supabaseClient.from("player_profiles").select("user_id").eq("user_id",user.id).maybeSingle();
   if(profileError){showOnlineAccount(profileError.message,"Connection problem");return;}
   if(profile){await finishOnlineLogin(user,"");return;}
+  const pendingName=user.user_metadata?.marketsim_username||"";
+  if(pendingName){await finishOnlineLogin(user,pendingName);return;}
   showFinishProfile(user,"Your email account is signed in. Choose a unique username to finish setup.");return;
  }
  showOnlineAccount("Create an account with a verified email, or sign in to an existing account.");
@@ -591,7 +609,7 @@ function startLocalPlayer(){
   $("accountForm").classList.remove("hidden");$("accountModal").classList.remove("hidden");
  }
  $("accountForm").addEventListener("submit",createOnlineAccount);
- $("signInBtn").addEventListener("click",signInOnline);
+ $("signInBtn").addEventListener("click",toggleAccountMode);
  $("finishProfileBtn").addEventListener("click",finishPendingProfile);
  window.addEventListener("beforeunload",savePlayerProgress);
 }
