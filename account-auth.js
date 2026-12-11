@@ -24,7 +24,9 @@ function setMode(next){
  submit.textContent=signingIn?"Sign in":"Create account";
  submit.disabled=false;
  switcher.textContent=signingIn?"Need an account? Sign up":"Already have an account? Sign in";
- showMessage(signingIn?"Your account will stay signed in on this browser.":"Your username must be unique across MarketSim.");
+ const toggle=$("togglePasswordBtn");
+ if(toggle){toggle.textContent="Show password";toggle.setAttribute("aria-pressed","false");password.type="password";}
+ showMessage(signingIn?"Enter the email and password linked to your account.":"Your username must be unique across MarketSim.");
 }
 function setSignedIn(name){
  if(!header||!headerName)return;
@@ -76,7 +78,12 @@ async function handleSubmit(event){
    showMessage("Your account has been created. Check your email and click the confirmation link. MarketSim will sign you in after confirmation. You can also sign in here once your email is verified.");
   }else{
    const {data,error}=await client.auth.signInWithPassword({email:userEmail,password:userPassword});
-   if(error){showMessage(error.message);return;}
+   if(error){
+    const code=error.code||"";
+    const message=code==="invalid_credentials"?"Email or password is incorrect. Check both and try again.":code==="email_not_confirmed"?"Confirm your email address before signing in.":error.message;
+    showMessage(message);
+    return;
+   }
    if(!data.session){showMessage("Sign-in did not return a session. Try again.");return;}
    showMessage("Signed in. Loading your portfolio...");
    window.location.reload();
@@ -102,6 +109,13 @@ async function handleLogout(){
   showMessage("Could not log out: "+(error?.message||"Please try again."));
  }
 }
+const passwordToggle=$("togglePasswordBtn");
+if(passwordToggle)passwordToggle.addEventListener("click",()=>{
+ const showing=password.type==="password";
+ password.type=showing?"text":"password";
+ passwordToggle.textContent=showing?"Hide password":"Show password";
+ passwordToggle.setAttribute("aria-pressed",String(showing));
+});
 form.addEventListener("submit",handleSubmit);
 switcher.addEventListener("click",()=>setMode(mode==="signup"?"signin":"signup"));
 logout.addEventListener("click",handleLogout);
