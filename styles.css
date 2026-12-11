@@ -174,3 +174,11 @@
 
 body.account-gate-active .topbar{filter:blur(5px);opacity:.32;pointer-events:none;user-select:none;transition:filter .2s,opacity .2s}
 body.account-gate-active .market-closed-banner{filter:blur(3px)}
+
+/* Login password visibility and controlled chart scrolling */
+.password-field{display:flex;align-items:stretch;gap:8px;width:100%}
+.password-field input{flex:1;min-width:0}
+.password-toggle{flex:none;padding:0 12px;border:1px solid #34465a;border-radius:5px;background:#172536;color:#c7d8e9;font:10px var(--sans);cursor:pointer}
+.chart-wrap{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3a4b60 #0b121b}
+#priceChart{width:calc(100% + 150px);min-width:calc(100% + 150px);height:320px}
+@media(max-width:560px){#priceChart{width:calc(100% + 120px);min-width:calc(100% + 120px);height:300px}}
