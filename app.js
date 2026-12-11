@@ -55,7 +55,7 @@ const supabaseClient=window.supabase?.createClient&&backendConfig.supabaseUrl&&b
  ? window.supabase.createClient(backendConfig.supabaseUrl,backendConfig.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})
  : null;
 window.marketSimSupabase=supabaseClient;
-let onlineMode=false,currentAuthUser=null,marketChannel=null,onlineRefreshTimer=null,clockTimer=null,leaderboardCache=[],pendingOnlineUser=null,accountMode="signup";
+let onlineMode=false,currentAuthUser=null,marketChannel=null,onlineRefreshTimer=null,onlinePriceTimer=null,onlinePriceRefreshBusy=false,clockTimer=null,leaderboardCache=[],pendingOnlineUser=null,accountMode="signup";
 let onlineDailyReportChecked="";
 function freshStats(){return {inspectViewed:false,intervalViewed:false,intervalLongViewed:false,sectorViewed:false,sizedBuy:false,candlesViewed:false,boughtWithUptrend:false,partialSale:false,profitableSale:false}}
 function normalNoise(){
@@ -178,10 +178,10 @@ function renderChart(){
   const bw=Math.max(2,Math.min(10,step*.62));
   bars.forEach((v,i)=>{
    const xx=x(i),up=v.close>=v.open,col=up?"#38c995":"#f07878";
-   let wickTop=y(v.high),wickBottom=y(v.low);
-   if(wickBottom-wickTop<3){const mid=(wickTop+wickBottom)/2;wickTop=mid-1.5;wickBottom=mid+1.5}
-   ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(xx,wickTop);ctx.lineTo(xx,wickBottom);ctx.stroke();
    const bodyTop=Math.min(y(v.open),y(v.close)),bodyH=Math.max(1.5,Math.abs(y(v.open)-y(v.close)));
+   let wickTop=Math.min(y(v.high),bodyTop-2.5),wickBottom=Math.max(y(v.low),bodyTop+bodyH+2.5);
+   wickTop=clamp(wickTop,top+1,top+ch-1);wickBottom=clamp(wickBottom,top+1,top+ch-1);
+   ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(xx,wickTop);ctx.lineTo(xx,wickBottom);ctx.stroke();
    ctx.fillRect(xx-bw/2,bodyTop,bw,bodyH);
   });
  }else{
@@ -532,7 +532,7 @@ async function finishOnlineLogin(user,requestedUsername){
   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"market_state",filter:"id=eq.true"},payload=>applyOnlineMarketState(payload.new))
   .subscribe();
  if(onlineRefreshTimer)clearInterval(onlineRefreshTimer);
- onlineRefreshTimer=setInterval(refreshOnlineMarket,15000);
+ onlineRefreshTimer=setInterval(refreshOnlineMarket,15000);if(onlinePriceTimer)clearInterval(onlinePriceTimer);onlinePriceTimer=setInterval(refreshOnlinePrices,1000);
  window.addEventListener("beforeunload",savePlayerProgress);
  showToast("Connected. Welcome to MarketSim, "+playerUsername+".");
 }
@@ -568,13 +568,15 @@ async function maybeShowOnlineDailyReport(state){
  renderDailyReport(trades.length,openingPortfolio,reportDate);
  try{localStorage.setItem(seenKey,reportDate);}catch(error){}
 }
-async function applyOnlineMarketState(state){
+async function applyOnlineMarketState(state,stockRows=null){
  if(!onlineMode||!state)return;
  day=Math.max(1,Number(state.day_number)||1);marketOpen=Boolean(state.is_open);
  const snapshot=state.snapshot||{};
  let hasSnapshot=Object.keys(snapshot).length>0;
  let rows=[];
- if(hasSnapshot){
+ if(Array.isArray(stockRows)){
+  rows=stockRows;
+ }else if(hasSnapshot){
   rows=Object.entries(snapshot).map(([ticker,v])=>({ticker,...v}));
  }else{
   const {data,error}=await supabaseClient.from("market_stocks").select("*");
@@ -592,7 +594,7 @@ async function applyOnlineMarketState(state){
   c.dayHigh=Number(r.dayHigh)||c.price;c.dayLow=Number(r.dayLow)||c.price;
   if(old!==c.price){
    c.history.push(c.price);if(c.history.length>1200)c.history.shift();
-   c.candles.push({open:old,high:Math.max(old,c.price),low:Math.min(old,c.price),close:c.price,second:(day-1)*DAY_SECONDS+tick,volume:Number(r.volume)||1000});
+   const wickRange=Math.max(old,c.price)*c.vol*(1.1+Math.random()*.9);c.candles.push({open:old,high:Math.max(old,c.price)+wickRange,low:Math.max(.01,Math.min(old,c.price)-wickRange),close:c.price,second:(day-1)*DAY_SECONDS+tick,volume:Number(r.volume)||1000});
    if(c.candles.length>30000)c.candles.shift();
   }
  });
@@ -604,6 +606,18 @@ async function refreshOnlineMarket(){
  if(!onlineMode||!supabaseClient)return;
  const {data,error}=await supabaseClient.from("market_state").select("*").eq("id",true).single();
  if(!error)await applyOnlineMarketState(data);
+}
+async function refreshOnlinePrices(){
+ if(!onlineMode||!supabaseClient||onlinePriceRefreshBusy)return;
+ onlinePriceRefreshBusy=true;
+ try{
+  const {data,error}=await supabaseClient.from("market_stocks").select("ticker,price,previous_price,day_open,day_high,day_low,volume");
+  if(error||!Array.isArray(data))return;
+  await applyOnlineMarketState({day_number:day,is_open:marketOpen},data.map(r=>({
+   ticker:r.ticker,price:r.price,previousPrice:r.previous_price,dayOpen:r.day_open,
+   dayHigh:r.day_high,dayLow:r.day_low,volume:r.volume
+  })));
+ }finally{onlinePriceRefreshBusy=false;}
 }
 async function refreshOnlinePlayer(){
  if(!onlineMode||!currentAuthUser)return;
@@ -640,7 +654,7 @@ async function signOutOnline(){
  try{
   const {error}=await supabaseClient.auth.signOut({scope:"local"});
   if(error)throw error;
-  onlineMode=false;currentAuthUser=null;pendingOnlineUser=null;updateAccountHeader("");
+  onlineMode=false;currentAuthUser=null;pendingOnlineUser=null;if(onlinePriceTimer)clearInterval(onlinePriceTimer);onlinePriceTimer=null;updateAccountHeader("");
   window.location.reload();
  }catch(error){if(button){button.disabled=false;button.textContent="Log out";}showToast("Could not log out: "+(error?.message||"Please try again."));}
 }
