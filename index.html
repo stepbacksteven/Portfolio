@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1018"><meta name="description" content="MarketSim. Explore company prices, manage a portfolio, and learn to read charts.">
-<title>MarketSim | Stock Market Simulator</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="./styles.css?v=marketsim-account-report-5">
+<title>MarketSim | Stock Market Simulator</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="./styles.css?v=marketsim-login-scroll-6">
 </head>
 <body class="account-gate-active">
 <div class="app-shell">
@@ -128,7 +128,7 @@
       <label class="field-label" id="accountUsernameLabel" for="accountUsername">USERNAME</label>
       <input id="accountUsername" name="username" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" required placeholder="3 to 16 letters, numbers, or underscores">
       <label class="field-label" id="accountPasswordLabel" for="accountPassword">PASSWORD</label>
-      <input id="accountPassword" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters">
+      <div class="password-field"><input id="accountPassword" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"><button type="button" class="password-toggle" id="togglePasswordBtn" aria-pressed="false">Show password</button></div>
       <label class="field-label" id="accountEmailLabel" for="accountEmail">EMAIL</label>
       <input id="accountEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
       <button type="submit" class="execute-button" id="joinMarketBtn">Create account</button>
@@ -141,7 +141,7 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="./backend-config.js?v=marketsim-account-report-5"></script>
-<script src="./app.js?v=marketsim-account-report-5"></script>
-<script src="./account-auth.js?v=marketsim-account-report-5"></script>
+<script src="./backend-config.js?v=marketsim-login-scroll-6"></script>
+<script src="./app.js?v=marketsim-login-scroll-6"></script>
+<script src="./account-auth.js?v=marketsim-login-scroll-6"></script>
 </body></html>
