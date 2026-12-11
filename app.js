@@ -388,7 +388,7 @@ function showOnlineAccount(message,title="Create your account"){
  $("accountDescription").textContent="Create an account or sign in to load your MarketSim portfolio.";
  $("accountStatus").textContent=message;
  $("accountModal").classList.remove("hidden");
- ["accountPassword","accountUsername","accountPasswordLabel","accountUsernameLabel"].forEach(id=>$(id).classList.remove("hidden"));["accountEmail","accountEmailLabel"].forEach(id=>$(id).classList.add("hidden"));
+ ["accountPassword","accountUsername","accountPasswordLabel","accountUsernameLabel"].forEach(id=>$(id).classList.remove("hidden"));
  $("accountUsername").required=true;$("accountUsername").readOnly=false;$("accountUsername").value="";
  $("accountPassword").value="";
  $("finishProfileBtn").classList.add("hidden");$("joinMarketBtn").classList.remove("hidden");
@@ -402,7 +402,7 @@ function showFinishProfile(user,message){
  $("accountTitle").textContent="Choose your MarketSim username";
  $("accountDescription").textContent="Your email is verified. Choose a unique username to finish creating your player profile.";
  $("accountStatus").textContent=message||"Usernames are shared globally. Once claimed, a username cannot be reused.";
- ["accountPassword","accountPasswordLabel"].forEach(id=>$(id).classList.add("hidden"));["accountEmail","accountEmailLabel"].forEach(id=>$(id).classList.add("hidden"));
+ ["accountPassword","accountPasswordLabel"].forEach(id=>$(id).classList.add("hidden"));
  $("accountUsernameLabel").classList.remove("hidden");$("accountUsername").value="";$("accountUsername").required=true;$("accountUsername").classList.remove("hidden");
  $("joinMarketBtn").classList.add("hidden");$("signInBtn").classList.add("hidden");$("finishProfileBtn").classList.remove("hidden");
  $("accountModal").classList.remove("hidden");
