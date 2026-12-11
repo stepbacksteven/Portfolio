@@ -80,7 +80,7 @@ function makeRandomHistory(c){
   const previous=p,change=normalNoise()*c.vol;
   p=Math.max(.75,previous*(1+change));
   c.history.push(p);
-  c.candles.push({open:previous,high:Math.max(previous,p)*(1+Math.abs(normalNoise())*c.vol*.55),low:Math.min(previous,p)*(1-Math.abs(normalNoise())*c.vol*.55),close:p,second:i-1199,volume:Math.max(1000,Math.round(Math.random()*500000))});
+  c.candles.push({open:previous,high:Math.max(previous,p)*(1+Math.abs(normalNoise())*c.vol*.12),low:Math.min(previous,p)*(1-Math.abs(normalNoise())*c.vol*.55),close:p,second:i-1199,volume:Math.max(1000,Math.round(Math.random()*500000))});
  }
  const adjust=c.price/p;
  c.history=c.history.map(v=>v*adjust);
@@ -166,8 +166,8 @@ function buildBars(c){
  return [...map.values()].slice(-100);
 }
 function renderChart(){
- const c=company(selected),canvas=$("priceChart"),wrap=canvas.parentElement,followLatest=wrap.scrollLeft>=Math.max(0,wrap.scrollWidth-wrap.clientWidth-24),ctx=canvas.getContext("2d"),w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
- canvas.width=w*dpr;canvas.height=h*dpr;if(followLatest)wrap.scrollLeft=wrap.scrollWidth;
+ const c=company(selected),canvas=$("priceChart"),ctx=canvas.getContext("2d"),w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+ canvas.width=w*dpr;canvas.height=h*dpr;
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
  let bars=buildBars(c);if(!bars.length)bars=[{key:0,open:c.price,high:c.price,low:c.price,close:c.price,second:tick}];
  const prices=bars.flatMap(v=>[v.high,v.low]),positionForScale=holdings[selected];if(positionForScale?.shares>0)prices.push(positionForScale.cost);const loRaw=Math.min(...prices),hiRaw=Math.max(...prices),pad=(hiRaw-loRaw)*.16||c.price*.01,lo=loRaw-pad,hi=hiRaw+pad;
@@ -179,9 +179,10 @@ function renderChart(){
   bars.forEach((v,i)=>{
    const xx=x(i),up=v.close>=v.open,col=up?"#38c995":"#f07878";
    const bodyTop=Math.min(y(v.open),y(v.close)),bodyH=Math.max(1.5,Math.abs(y(v.open)-y(v.close)));
-   let wickTop=Math.min(y(v.high),bodyTop-2.5),wickBottom=Math.max(y(v.low),bodyTop+bodyH+2.5);
-   wickTop=clamp(wickTop,top+1,top+ch-1);wickBottom=clamp(wickBottom,top+1,top+ch-1);
-   ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(xx,wickTop);ctx.lineTo(xx,wickBottom);ctx.stroke();
+   let wickTop=y(v.high),wickBottom=y(v.low);
+   if(wickBottom-wickTop<1){const mid=(wickTop+wickBottom)/2;wickTop=mid-.5;wickBottom=mid+.5;}
+   wickTop=clamp(wickTop,top,top+ch);wickBottom=clamp(wickBottom,top,top+ch);
+   ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xx,wickTop);ctx.lineTo(xx,wickBottom);ctx.stroke();
    ctx.fillRect(xx-bw/2,bodyTop,bw,bodyH);
   });
  }else{
@@ -594,7 +595,7 @@ async function applyOnlineMarketState(state,stockRows=null){
   c.dayHigh=Number(r.dayHigh)||c.price;c.dayLow=Number(r.dayLow)||c.price;
   if(old!==c.price){
    c.history.push(c.price);if(c.history.length>1200)c.history.shift();
-   const wickRange=Math.max(old,c.price)*c.vol*(1.1+Math.random()*.9);c.candles.push({open:old,high:Math.max(old,c.price)+wickRange,low:Math.max(.01,Math.min(old,c.price)-wickRange),close:c.price,second:(day-1)*DAY_SECONDS+tick,volume:Number(r.volume)||1000});
+   const wickRange=Math.max(old,c.price)*c.vol*(.10+Math.random()*.04);c.candles.push({open:old,high:Math.max(old,c.price)+wickRange,low:Math.max(.01,Math.min(old,c.price)-wickRange),close:c.price,second:(day-1)*DAY_SECONDS+tick,volume:Number(r.volume)||1000});
    if(c.candles.length>30000)c.candles.shift();
   }
  });
