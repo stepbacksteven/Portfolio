@@ -185,3 +185,6 @@ body.account-gate-active .market-closed-banner{filter:blur(3px)}
 
 /* MarketSim password recovery controls */
 #forgotPasswordBtn{margin-top:-5px}.account-form .hidden{display:none!important}.password-field{display:flex;gap:7px;align-items:center}.password-field input{flex:1;min-width:0}
+
+/* Chart timing, trade levels, and modal focus */
+.modal-backdrop{z-index:100;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}#helpModal{z-index:110}.chart-wrap{isolation:isolate}.quest-panel-wrap h2{letter-spacing:.1px}
