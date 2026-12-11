@@ -123,26 +123,24 @@
   <section class="help-modal account-modal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
     <div class="eyebrow">MARKETSIM ONLINE ACCOUNT</div>
     <h2 id="accountTitle">Create your account</h2>
-    <p id="accountDescription">Use a verified email account to save your portfolio and compete on the shared leaderboard.</p>
+    <p id="accountDescription">Choose a username and password to save your portfolio and compete on the shared leaderboard.</p>
     <form id="accountForm" class="account-form">
       <label class="field-label" id="accountUsernameLabel" for="accountUsername">USERNAME</label>
       <input id="accountUsername" name="username" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" autocomplete="username" required placeholder="3 to 16 letters, numbers, or underscores">
       <label class="field-label" id="accountPasswordLabel" for="accountPassword">PASSWORD</label>
       <div class="password-field"><input id="accountPassword" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="At least 8 characters"><button type="button" class="password-toggle" id="togglePasswordBtn" aria-label="Show password" title="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3l18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div>
-      <label class="field-label" id="accountEmailLabel" for="accountEmail">EMAIL</label>
-      <input id="accountEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
       <button type="submit" class="execute-button" id="joinMarketBtn">Create account</button>
       <button type="button" class="subtle-button" id="signInBtn">Already have an account? Sign in</button>
       <button type="button" class="subtle-button hidden" id="forgotPasswordBtn">Forgot password?</button>
       <button type="button" class="subtle-button hidden" id="finishProfileBtn">Finish player setup</button>
     </form>
     <p id="accountStatus" class="account-status" role="status">Your account, cash, shares, trades, and leaderboard entry will be stored online. Your lesson and quest progress stays saved in this browser.</p>
-    <p class="help-note">Your username must be unique across MarketSim. A verified email helps protect account access, but it cannot prove that one person has only one email account. Never reuse a password from another site.</p>
+    <p class="help-note">Your username must be unique across MarketSim. Usernames must be unique. Keep your password private.</p>
   </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
 <script src="./backend-config.js?v=marketsim-chart-fix-9"></script>
-<script src="./app.js?v=marketsim-chart-fix-11"></script>
-<script src="./account-auth.js?v=marketsim-chart-fix-9"></script>
+<script src="./app.js?v=marketsim-username-login-1"></script>
+
 </body></html>
