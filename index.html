@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1018"><meta name="description" content="MarketSim. Explore company prices, manage a portfolio, and learn to read charts.">
-<title>MarketSim | Stock Market Simulator</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="./styles.css?v=marketsim-login-scroll-8">
+<title>MarketSim | Stock Market Simulator</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="./styles.css?v=marketsim-chart-fix-9">
 </head>
 <body class="account-gate-active">
 <div class="app-shell">
@@ -28,12 +28,12 @@
 <div class="metric-card"><div class="metric-label">INVESTED</div><div class="metric-value" id="investedValue">$0.00</div><div class="metric-foot"><span class="muted" id="holdingsCount">0 OPEN POSITIONS</span></div></div>
 <div class="metric-card"><div class="metric-label">MARKET MOVEMENT</div><div class="metric-value" id="marketMove">+0.00%</div><div class="metric-foot"><span class="muted">TODAY'S SESSION</span></div></div>
 </section>
-<section class="quest-panel-wrap"><section class="panel quest-panel"><div class="section-heading"><div><div class="eyebrow">YOUR LEARNING PATH</div><h2>Daily quests</h2></div><span id="questSummary" class="muted small">0 / 20 COMPLETE</span></div><div class="progress-track quest-progress"><div id="questBar"></div></div><div id="questList" class="quest-list"></div></section></section>
+<section class="quest-panel-wrap"><section class="panel quest-panel"><div class="section-heading"><div><div class="eyebrow">YOUR LEARNING PATH</div><h2>Quests</h2></div><span id="questSummary" class="muted small">0 / 20 COMPLETE</span></div><div class="progress-track quest-progress"><div id="questBar"></div></div><div id="questList" class="quest-list"></div></section></section>
 <section class="workspace">
 <div class="main-column">
 <section class="panel chart-panel">
 <div class="panel-heading chart-heading"><div><div class="eyebrow">MARKET OVERVIEW</div><div class="selected-company"><img id="selectedLogo" class="selected-company-logo" alt="Company logo"><h1 id="selectedName">Apple</h1></div><div class="stock-subline"><span class="ticker" id="selectedTicker">APEX</span><span class="muted" id="selectedSector">Technology</span></div></div><div class="price-block"><div class="price" id="selectedPrice">$142.80</div><div class="price-change positive" id="selectedChange">+$0.00 (0.00%)</div></div></div>
-<div class="chart-toolbar"><div class="chart-legend"><span class="legend-line"></span><span id="chartLabel">APEX PRICE</span><span class="trade-marker-key"><i>B</i> BUY <i>S</i> SELL</span></div><div class="chart-controls"><div class="chart-type"><button class="range-tab active" data-chart="line">Line</button><button class="range-tab" data-chart="candles">Candles</button></div><div class="range-tabs"><button class="range-tab active" data-interval="1s" title="One-second candles">1S</button><button class="range-tab" data-interval="1m" title="One-minute candles">1M</button><button class="range-tab" data-interval="5m" title="Five-minute candles">5M</button><button class="range-tab" data-interval="1d" title="Daily candles">1D</button><button class="range-tab" data-interval="1mo" title="Monthly candles, 20 trading sessions">1MO</button></div></div></div><div class="chart-wrap"><canvas id="priceChart" aria-label="Selected stock price chart"></canvas><div class="chart-tooltip" id="chartTooltip"></div></div>
+<div class="chart-toolbar"><div class="chart-legend"><span class="legend-line"></span><span id="chartLabel">APEX PRICE</span><span class="trade-marker-key"><i>B</i> BUY <i>S</i> SELL</span></div><div class="chart-controls"><div class="chart-type"><button class="range-tab active" data-chart="line">Line</button><button class="range-tab" data-chart="candles">Candles</button></div><div class="range-tabs"><button class="range-tab active" data-interval="1s" title="One-second candles">1S</button><button class="range-tab" data-interval="1m" title="One-minute candles">1M</button><button class="range-tab" data-interval="1d" title="Daily candles">1D</button></div></div></div><div class="chart-wrap"><canvas id="priceChart" aria-label="Selected stock price chart"></canvas><div class="chart-tooltip" id="chartTooltip"></div></div>
 <div class="chart-bottom"><span id="chartLow">LOW --</span><span id="chartHigh">HIGH --</span><span id="chartVolume">VOLUME --</span></div>
 </section>
 <section class="panel market-panel"><div class="section-heading"><div><div class="eyebrow">LISTED COMPANIES</div><h2>Market watch</h2></div><div class="search-wrap"><span>⌕</span><input id="stockSearch" placeholder="Find a company..." aria-label="Search companies"></div></div><div class="table-scroll"><table><thead><tr><th>COMPANY</th><th>PRICE</th><th>CHANGE</th><th>MARKET CAP</th><th></th></tr></thead><tbody id="stockRows"></tbody></table></div></section>
@@ -142,7 +142,7 @@
 </div>
 <div class="toast" id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
-<script src="./backend-config.js?v=marketsim-login-scroll-8"></script>
-<script src="./app.js?v=marketsim-login-scroll-8"></script>
-<script src="./account-auth.js?v=marketsim-login-scroll-8"></script>
+<script src="./backend-config.js?v=marketsim-chart-fix-9"></script>
+<script src="./app.js?v=marketsim-chart-fix-9"></script>
+<script src="./account-auth.js?v=marketsim-chart-fix-9"></script>
 </body></html>
