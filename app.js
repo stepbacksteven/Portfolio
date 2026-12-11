@@ -36,7 +36,7 @@ const quests=[
 {id:"lessons3",title:"Pass three chart lessons",desc:"Answer three different Chart School questions correctly.",done:()=>lessonVisits.size>=3},
 {id:"day",title:"Complete a trading day",desc:"Reach 4:00 PM and complete a trading session.",done:()=>day>1},
 {id:"candles",title:"Read candlesticks",desc:"Switch to candlestick view and inspect candle bodies and wicks.",done:()=>stats.candlesViewed},
-{id:"longer",title:"Zoom out",desc:"Select the 5-minute or daily chart interval.",done:()=>stats.intervalLongViewed},
+{id:"longer",title:"Zoom out",desc:"Select the daily chart interval.",done:()=>stats.intervalLongViewed},
 {id:"two",title:"Build a two-company portfolio",desc:"Own shares in at least two different companies.",done:()=>Object.keys(holdings).length>=2},
 {id:"momentum",title:"Find positive momentum",desc:"Place a buy when the recent short-term trend is positive.",done:()=>stats.boughtWithUptrend},
 {id:"partial",title:"Take a partial exit",desc:"Sell part of a holding while keeping at least one share.",done:()=>stats.partialSale},
@@ -170,7 +170,7 @@ function renderChart(){
  canvas.width=w*dpr;canvas.height=h*dpr;if(followLatest)wrap.scrollLeft=wrap.scrollWidth;
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
  let bars=buildBars(c);if(!bars.length)bars=[{key:0,open:c.price,high:c.price,low:c.price,close:c.price,second:tick}];
- const prices=bars.flatMap(v=>[v.high,v.low]),loRaw=Math.min(...prices),hiRaw=Math.max(...prices),pad=(hiRaw-loRaw)*.16||c.price*.01,lo=loRaw-pad,hi=hiRaw+pad;
+ const prices=bars.flatMap(v=>[v.high,v.low]),positionForScale=holdings[selected];if(positionForScale?.shares>0)prices.push(positionForScale.cost);const loRaw=Math.min(...prices),hiRaw=Math.max(...prices),pad=(hiRaw-loRaw)*.16||c.price*.01,lo=loRaw-pad,hi=hiRaw+pad;
  const left=58,right=12,top=12,bottom=25,cw=w-left-right,ch=h-top-bottom,step=cw/bars.length,x=i=>left+(i+.5)*step,y=v=>top+(hi-v)/(hi-lo)*ch;
  ctx.font='9px "DM Mono"';ctx.fillStyle="#718197";ctx.strokeStyle="#263447";
  for(let i=0;i<4;i++){const yy=top+i*ch/3;ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();ctx.fillText(money(hi-(hi-lo)*i/3),2,yy+3)}
@@ -699,7 +699,7 @@ function restorePlayerProfile(username,saved){
   stats=saved.stats||freshStats();firstSector=saved.firstSector||"";
   lessonIndex=Math.min(lessons.length-1,Math.max(0,Number(saved.lessonIndex)||0));
   lessonPhase=["study","quiz","final"].includes(saved.lessonPhase)?saved.lessonPhase:"study";
-  lessonVisits=new Set(saved.lessonVisits||[]);lessonAnswers=saved.lessonAnswers||{};
+  lessonVisits=new Set(saved.lessonVisits||[]);completedQuests=new Set(saved.completedQuests||[]);lessonAnswers=saved.lessonAnswers||{};
   lessonQuestions=saved.lessonQuestions||{};finalQuiz=saved.finalQuiz||[];
   finalQuizIndex=Math.min(Math.max(0,Number(saved.finalQuizIndex)||0),Math.max(0,finalQuiz.length-1));
   finalQuizAnswer=saved.finalQuizAnswer??null;finalQuizResults=saved.finalQuizResults||[];
