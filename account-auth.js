@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const form=$("accountForm"),submit=$("joinMarketBtn"),switcher=$("signInBtn");
 const username=$("accountUsername"),password=$("accountPassword"),email=$("accountEmail");
 const status=$("accountStatus"),title=$("accountTitle"),description=$("accountDescription");
-const usernameLabel=$("accountUsernameLabel");
+const usernameLabel=$("accountUsernameLabel"),passwordLabel=$("accountPasswordLabel"),forgot=$("forgotPasswordBtn");
 const header=$("accountHeader"),headerName=$("accountHeaderName"),logout=$("logoutBtn");
 const config=window.MARKETSIM_BACKEND_CONFIG||{};
 const client=window.marketSimSupabase||(window.supabase?.createClient&&config.supabaseUrl&&config.publishableKey
@@ -13,20 +13,25 @@ let mode="signup";
 function showMessage(message){status.textContent=message;}
 function setMode(next){
  mode=next;
- const signingIn=mode==="signin";
- title.textContent=signingIn?"Sign in to MarketSim":"Create your account";
- description.textContent=signingIn?"Use the email and password linked to your MarketSim account.":"Choose your username, password, and email address.";
- username.classList.toggle("hidden",signingIn);
- usernameLabel.classList.toggle("hidden",signingIn);
- username.required=!signingIn;
- password.required=true;email.required=true;
+ const signingIn=mode==="signin",resetting=mode==="reset",normalSignup=mode==="signup";
+ title.textContent=resetting?"Choose a new password":signingIn?"Sign in to MarketSim":"Create your account";
+ description.textContent=resetting?"Enter a new password for your MarketSim account.":signingIn?"Use the email and password linked to your MarketSim account.":"Choose your username, password, and email address.";
+ username.classList.toggle("hidden",!normalSignup);
+ usernameLabel.classList.toggle("hidden",!normalSignup);
+ username.required=normalSignup;
+ email.classList.toggle("hidden",resetting);
+ $("accountEmailLabel").classList.toggle("hidden",resetting);
+ passwordLabel.textContent=resetting?"NEW PASSWORD":"PASSWORD";
+ password.required=true;email.required=!resetting;
  password.autocomplete=signingIn?"current-password":"new-password";
- submit.textContent=signingIn?"Sign in":"Create account";
+ submit.textContent=resetting?"Update password":signingIn?"Sign in":"Create account";
  submit.disabled=false;
+ switcher.classList.toggle("hidden",resetting);
+ if(forgot)forgot.classList.toggle("hidden",!signingIn);
  switcher.textContent=signingIn?"Need an account? Sign up":"Already have an account? Sign in";
  const toggle=$("togglePasswordBtn");
  if(toggle){toggle.innerHTML="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 3l18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8\"/><path d=\"M9.9 9.9a3 3 0 0 0 4.2 4.2\"/></svg>";toggle.setAttribute("aria-label","Show password");toggle.title="Show password";toggle.setAttribute("aria-pressed","false");password.type="password";}
- showMessage(signingIn?"Enter the email and password linked to your account.":"Your username must be unique across MarketSim.");
+ showMessage(resetting?"Enter your new password.":signingIn?"Enter the email and password linked to your account.":"Your username must be unique across MarketSim.");
 }
 function setSignedIn(name){
  if(!header||!headerName)return;
@@ -52,7 +57,20 @@ async function handleSubmit(event){
  if(!client){showMessage("The account service is not available. Reload the page and try again.");return;}
  const currentMode=mode;
  const userName=username.value.trim(),userEmail=email.value.trim(),userPassword=password.value;
- if(currentMode==="signup"&&!/^[A-Za-z0-9_]{3,16}$/.test(userName)){
+ if(currentMode==="reset"){
+   if(userPassword.length<8){showMessage("Your new password must contain at least 8 characters.");password.focus();return;}
+   submit.disabled=true;submit.textContent="Updating password...";
+   try{
+    const {error}=await client.auth.updateUser({password:userPassword});
+    if(error)throw error;
+    password.value="";
+    setMode("signin");
+    showMessage("Your password has been updated. Sign in with your new password.");
+   }catch(error){showMessage(error?.message||"Could not update your password. Request a new reset email and try again.");}
+   finally{submit.disabled=false;}
+   return;
+  }
+  if(currentMode==="signup"&&!/^[A-Za-z0-9_]{3,16}$/.test(userName)){
   showMessage("Enter a username with 3 to 16 letters, numbers, or underscores.");username.focus();return;
  }
  if(userPassword.length<8){showMessage("Your password must contain at least 8 characters.");password.focus();return;}
@@ -97,6 +115,18 @@ async function handleSubmit(event){
   else submit.textContent="Sign in";
  }
 }
+async function sendPasswordReset(){
+ if(!client){showMessage("The account service is not available. Reload the page and try again.");return;}
+ const userEmail=email.value.trim();
+ if(!userEmail){showMessage("Enter your account email above, then select Forgot password.");email.focus();return;}
+ forgot.disabled=true;forgot.textContent="Sending reset email...";
+ try{
+  const {error}=await client.auth.resetPasswordForEmail(userEmail,{redirectTo:window.location.origin+window.location.pathname});
+  if(error)throw error;
+  showMessage("If an account exists for that email, a password reset link has been sent. Check your inbox and spam folder.");
+ }catch(error){showMessage(error?.message||"Could not send the reset email. Please try again.");}
+ finally{forgot.disabled=false;forgot.textContent="Forgot password?";}
+}
 async function handleLogout(){
  if(!client)return;
  logout.disabled=true;logout.textContent="Logging out...";
@@ -118,7 +148,14 @@ if(passwordToggle)passwordToggle.addEventListener("click",()=>{
  passwordToggle.title=showing?"Hide password":"Show password";
  passwordToggle.setAttribute("aria-pressed",String(showing));
 });
+if(forgot)forgot.addEventListener("click",sendPasswordReset);
 form.addEventListener("submit",handleSubmit);
+client?.auth.onAuthStateChange((event)=>{
+ if(event==="PASSWORD_RECOVERY"){
+  setMode("reset");
+  showMessage("Reset link verified. Choose a new password below.");
+ }
+});
 switcher.addEventListener("click",()=>setMode(mode==="signup"?"signin":"signup"));
 logout.addEventListener("click",handleLogout);
 setMode("signup");
