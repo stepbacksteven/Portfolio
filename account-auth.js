@@ -25,7 +25,7 @@ function setMode(next){
  submit.disabled=false;
  switcher.textContent=signingIn?"Need an account? Sign up":"Already have an account? Sign in";
  const toggle=$("togglePasswordBtn");
- if(toggle){toggle.textContent="Show password";toggle.setAttribute("aria-pressed","false");password.type="password";}
+ if(toggle){toggle.innerHTML="<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 3l18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8\"/><path d=\"M9.9 9.9a3 3 0 0 0 4.2 4.2\"/></svg>";toggle.setAttribute("aria-label","Show password");toggle.title="Show password";toggle.setAttribute("aria-pressed","false");password.type="password";}
  showMessage(signingIn?"Enter the email and password linked to your account.":"Your username must be unique across MarketSim.");
 }
 function setSignedIn(name){
@@ -113,7 +113,9 @@ const passwordToggle=$("togglePasswordBtn");
 if(passwordToggle)passwordToggle.addEventListener("click",()=>{
  const showing=password.type==="password";
  password.type=showing?"text":"password";
- passwordToggle.textContent=showing?"Hide password":"Show password";
+ passwordToggle.innerHTML=showing?"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg>":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M3 3l18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8\"/><path d=\"M9.9 9.9a3 3 0 0 0 4.2 4.2\"/></svg>";
+ passwordToggle.setAttribute("aria-label",showing?"Hide password":"Show password");
+ passwordToggle.title=showing?"Hide password":"Show password";
  passwordToggle.setAttribute("aria-pressed",String(showing));
 });
 form.addEventListener("submit",handleSubmit);
