@@ -581,6 +581,10 @@ async function applyOnlineMarketState(state){
   if(error)return;
   rows=(data||[]).map(r=>({ticker:r.ticker,price:r.price,previousPrice:r.previous_price,dayOpen:r.day_open,dayHigh:r.day_high,dayLow:r.day_low,volume:r.volume}));
  }
+ const now=new Date();
+ const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(now);
+ const part=type=>Number(parts.find(p=>p.type===type)?.value||0);
+ tick=Math.max(0,Math.min(DAY_SECONDS,(part("hour")*3600+part("minute")*60+part("second"))-(9*3600+30*60)));
  rows.forEach(r=>{
   const c=company(r.ticker);if(!c)return;
   const old=c.price;c.price=Number(r.price)||c.price;
@@ -592,10 +596,7 @@ async function applyOnlineMarketState(state){
    if(c.candles.length>30000)c.candles.shift();
   }
  });
- const now=new Date();
- const parts=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(now);
- const part=type=>Number(parts.find(p=>p.type===type)?.value||0);
- tick=Math.max(0,Math.min(DAY_SECONDS,(part("hour")*3600+part("minute")*60+part("second"))-(9*3600+30*60)));
+
  renderMetrics();renderStocks();renderSelected();renderHoldings();renderHistory();
  if(!marketOpen)await maybeShowOnlineDailyReport(state);
 }
