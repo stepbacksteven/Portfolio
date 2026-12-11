@@ -400,7 +400,7 @@ function showFinishProfile(user,message){
  document.body.classList.add("account-gate-active");
  pendingOnlineUser=user;
  $("accountTitle").textContent="Choose your MarketSim username";
- $("accountDescription").textContent="Your email is verified. Choose a unique username to finish creating your player profile.";
+ $("accountDescription").textContent="Choose a unique username to finish creating your player profile.";
  $("accountStatus").textContent=message||"Usernames are shared globally. Once claimed, a username cannot be reused.";
  ["accountPassword","accountPasswordLabel"].forEach(id=>$(id).classList.add("hidden"));
  $("accountUsernameLabel").classList.remove("hidden");$("accountUsername").value="";$("accountUsername").required=true;$("accountUsername").classList.remove("hidden");
@@ -419,8 +419,10 @@ async function createOnlineAccount(event){
  try{
   const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{marketsim_username:username}}});
   if(error){$("accountStatus").textContent=error.message;return;}
-  if(data.session){await finishOnlineLogin(data.user,username);}
-  else{$("accountStatus").textContent="Supabase email confirmation is still enabled. Disable it in Authentication settings before creating username-only accounts."}
+  let session=data.session;
+  if(!session){const sessionCheck=await supabaseClient.auth.getSession();session=sessionCheck.data?.session||null;}
+  if(session?.user){await finishOnlineLogin(session.user,username);}
+  else{$("accountStatus").textContent="Account created, but automatic sign-in is blocked because email confirmation is enabled in Supabase. Turn off Confirm email in Authentication settings, then create the account again."}
  }catch(error){$("accountStatus").textContent="Signup failed: "+(error?.message||"Unexpected connection error. Please try again.");}
  finally{submit.disabled=false;if(accountMode==="signup")submit.textContent="Create account";}
 }
@@ -665,9 +667,9 @@ async function startOnlinePlayer(){
   if(profile){await finishOnlineLogin(user,"");return;}
   const pendingName=user.user_metadata?.marketsim_username||"";
   if(pendingName){await finishOnlineLogin(user,pendingName);return;}
-  showFinishProfile(user,"Your email account is signed in. Choose a unique username to finish setup.");return;
+  showFinishProfile(user,"Your account is signed in. Choose a unique username to finish setup.");return;
  }
- showOnlineAccount("Create an account with a verified email, or sign in to an existing account.");
+ showOnlineAccount("Create an account with a username and password, or sign in to an existing account.");
 }
 
 function readLocalProfiles(){
@@ -929,6 +931,8 @@ $("prevLesson").onclick=()=>{
  if(lessonIndex>0){lessonIndex--;lessonPhase="study";renderLesson();savePlayerProgress()}
 };
 $("helpBtn").onclick=openHelp;$("closeHelp").onclick=$("gotIt").onclick=()=>$("helpModal").classList.add("hidden");$("nextDayBtn").onclick=()=>{if(onlineMode){$("dailyModal").classList.add("hidden");return;}nextDay();};$("feedbackCloseBtn").onclick=closeTradeFeedback;$("riskStop").addEventListener("input",updateRisk);$("priceChart").addEventListener("mousemove",e=>{let c=company(selected),rect=$("priceChart").getBoundingClientRect(),bars=buildBars(c),x=e.clientX-rect.left,idx=clamp(Math.round((x-58)/(rect.width-70)*(bars.length-1)),0,bars.length-1);let tip=$("chartTooltip"),bar=bars[idx];tip.style.display="block";tip.style.left=clamp(x+10,0,rect.width-130)+"px";tip.textContent=bar?money(bar.close)+" · "+interval.toUpperCase():""});$("priceChart").addEventListener("mouseleave",()=>$("chartTooltip").style.display="none");window.addEventListener("resize",()=>{renderChart();if(lessonPhase!=="final"&&lessons[lessonIndex]?.kind==="pattern")drawPattern();if(!$("tradeFeedbackModal").classList.contains("hidden")&&history[0])drawFeedbackChart(history[0],{priorLow:history[0].priorLow,priorHigh:history[0].priorHigh})});
+$("accountForm").addEventListener("submit",createOnlineAccount);
+$("signInBtn").addEventListener("click",toggleAccountMode);
 $("finishProfileBtn").addEventListener("click",finishPendingProfile);
 window.addEventListener("beforeunload",savePlayerProgress);
 startOnlinePlayer();
