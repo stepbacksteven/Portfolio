@@ -388,9 +388,9 @@ function showOnlineAccount(message,title="Create your account"){
  $("accountDescription").textContent="Create an account or sign in to load your MarketSim portfolio.";
  $("accountStatus").textContent=message;
  $("accountModal").classList.remove("hidden");
- ["accountEmail","accountPassword","accountUsername","accountEmailLabel","accountPasswordLabel","accountUsernameLabel"].forEach(id=>$(id).classList.remove("hidden"));
+ ["accountPassword","accountUsername","accountPasswordLabel","accountUsernameLabel"].forEach(id=>$(id).classList.remove("hidden"));["accountEmail","accountEmailLabel"].forEach(id=>$(id).classList.add("hidden"));
  $("accountUsername").required=true;$("accountUsername").readOnly=false;$("accountUsername").value="";
- $("accountPassword").value="";$("accountEmail").value="";
+ $("accountPassword").value="";
  $("finishProfileBtn").classList.add("hidden");$("joinMarketBtn").classList.remove("hidden");
  $("joinMarketBtn").disabled=false;$("joinMarketBtn").textContent="Create account";
  $("signInBtn").textContent="Already have an account? Sign in";$("signInBtn").classList.remove("hidden");
@@ -402,7 +402,7 @@ function showFinishProfile(user,message){
  $("accountTitle").textContent="Choose your MarketSim username";
  $("accountDescription").textContent="Your email is verified. Choose a unique username to finish creating your player profile.";
  $("accountStatus").textContent=message||"Usernames are shared globally. Once claimed, a username cannot be reused.";
- ["accountEmail","accountPassword","accountEmailLabel","accountPasswordLabel"].forEach(id=>$(id).classList.add("hidden"));
+ ["accountPassword","accountPasswordLabel"].forEach(id=>$(id).classList.add("hidden"));["accountEmail","accountEmailLabel"].forEach(id=>$(id).classList.add("hidden"));
  $("accountUsernameLabel").classList.remove("hidden");$("accountUsername").value="";$("accountUsername").required=true;$("accountUsername").classList.remove("hidden");
  $("joinMarketBtn").classList.add("hidden");$("signInBtn").classList.add("hidden");$("finishProfileBtn").classList.remove("hidden");
  $("accountModal").classList.remove("hidden");
@@ -411,30 +411,23 @@ async function createOnlineAccount(event){
  event.preventDefault();
  if(!supabaseClient){$("accountStatus").textContent="The account service is unavailable. Reload and try again.";return;}
  if(accountMode==="signin"){await signInOnline();return;}
- const username=$("accountUsername").value.trim(),password=$("accountPassword").value,email=$("accountEmail").value.trim();
+ const username=$("accountUsername").value.trim(),password=$("accountPassword").value,email=username.toLowerCase()+"@marketsim.invalid";
  if(!/^[A-Za-z0-9_]{3,16}$/.test(username)){$("accountStatus").textContent="Use 3 to 16 letters, numbers, or underscores for your username.";return;}
  if(password.length<8){$("accountStatus").textContent="Use a password with at least 8 characters.";return;}
- if(!email){$("accountStatus").textContent="Enter your email address.";return;}
  const submit=$("joinMarketBtn");submit.disabled=true;submit.textContent="Creating account...";
  $("accountStatus").textContent="Creating your account...";
  try{
   const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{marketsim_username:username}}});
   if(error){$("accountStatus").textContent=error.message;return;}
   if(data.session){await finishOnlineLogin(data.user,username);}
-  else{
-   accountMode="signin";$("accountTitle").textContent="Check your email";
-   $("accountDescription").textContent="Your account was created. Confirm your email, then sign in with your email and password.";
-   $("accountStatus").textContent="Confirmation email sent. Open the link in that email. Then return here and sign in. Your username is saved with the account.";
-   $("accountUsername").classList.add("hidden");$("accountUsernameLabel").classList.add("hidden");$("accountUsername").required=false;
-   $("accountPassword").value="";$("joinMarketBtn").textContent="Sign in";$("signInBtn").textContent="Create a different account";
-  }
+  else{$("accountStatus").textContent="Supabase email confirmation is still enabled. Disable it in Authentication settings before creating username-only accounts."}
  }catch(error){$("accountStatus").textContent="Signup failed: "+(error?.message||"Unexpected connection error. Please try again.");}
  finally{submit.disabled=false;if(accountMode==="signup")submit.textContent="Create account";}
 }
 async function signInOnline(){
  if(!supabaseClient){$("accountStatus").textContent="The account service is unavailable. Reload and try again.";return;}
- const email=$("accountEmail").value.trim(),password=$("accountPassword").value;
- if(!email||!password){$("accountStatus").textContent="Enter your email and password first.";return;}
+ const username=$("accountUsername").value.trim(),email=username.toLowerCase()+"@marketsim.invalid",password=$("accountPassword").value;
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(username)||!password){$("accountStatus").textContent="Enter your username and password.";return;}
  const submit=$("joinMarketBtn");submit.disabled=true;submit.textContent="Signing in...";
  $("accountStatus").textContent="Checking your account...";
  try{
@@ -447,12 +440,12 @@ async function signInOnline(){
 function toggleAccountMode(){
  accountMode=accountMode==="signup"?"signin":"signup";
  $("accountTitle").textContent=accountMode==="signin"?"Sign in to MarketSim":"Create your account";
- $("accountUsername").classList.toggle("hidden",accountMode==="signin");$("accountUsernameLabel").classList.toggle("hidden",accountMode==="signin");
- $("accountUsername").required=accountMode==="signup";
- $("accountDescription").textContent=accountMode==="signin"?"Use the email and password you registered with.":"Choose a username, password, and email address.";
+ $("accountUsername").classList.remove("hidden");$("accountUsernameLabel").classList.remove("hidden");
+ $("accountUsername").required=true;
+ $("accountDescription").textContent=accountMode==="signin"?"Enter your username and password.":"Choose a username and password.";
  $("joinMarketBtn").textContent=accountMode==="signin"?"Sign in":"Create account";
  $("signInBtn").textContent=accountMode==="signin"?"Need an account? Sign up":"Already have an account? Sign in";
- $("accountStatus").textContent=accountMode==="signin"?"Your session will stay saved on this browser after you sign in.":"Choose a unique username, then enter your password and email.";
+ $("accountStatus").textContent=accountMode==="signin"?"Your session will stay saved on this browser after you sign in." :"Choose a unique username and password.";
  $("accountPassword").setAttribute("autocomplete",accountMode==="signin"?"current-password":"new-password");
 }
 async function finishPendingProfile(){
